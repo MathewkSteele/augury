@@ -1,0 +1,4 @@
+# Keep the downloaded and generated data byte-for-byte on every checkout,
+# so the checksum in vendor/5e-database/SOURCE.md holds.
+vendor/** -text
+src/data/srd.generated.json -text
