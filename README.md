@@ -6,7 +6,7 @@ track of your campaign while you play, and lets you check a fight before you
 spring it on your players.
 
 It runs in your browser on your own machine. Nothing is sent anywhere unless you
-set up the story partner and ask it a question.
+use the story partner and ask it a question.
 
 ## The screens
 
@@ -98,39 +98,72 @@ only covers the last deletion or replacement, and it doesn't survive a reload.
 ## The story partner
 
 An optional panel on the Story screen where you can ask Claude about your
-campaign. It calls Anthropic with the official SDK straight from the browser,
-using your own API key, so there's no server in the middle.
+campaign. It can get its answers two ways, and you pick in the panel's settings.
 
-To set it up, press Set up in the panel and paste a key from
-https://platform.claude.com/settings/keys. That's Anthropic's developer site.
-It's billed separately from a Claude subscription and needs some credit on it.
+**Claude Code on this computer** is the default. If Claude Code is installed and
+signed in, the partner works straight away, with no key, and it uses the
+allowance on that Claude account instead of being billed per question. It only
+works while the app is running from `npm run dev` (or `npm run preview`) on the
+same machine as Claude Code, because a web page can't start programs and the dev
+server does that part. Opened as plain files from somewhere else, it isn't
+available and the panel says so.
 
-Things to know before you use it:
+**An Anthropic API key** works anywhere the app does. It calls Anthropic with the
+official SDK straight from the browser, so there's no server in the middle. Get
+a key from https://platform.claude.com/settings/keys, which is Anthropic's
+developer site. It's billed separately from a Claude subscription and needs some
+credit on it.
+
+Things to know before you use either:
 
 - Every question sends the instructions in `src/story/ai/brief.ts`, your whole
   campaign as text (secrets included), and the last few questions and answers.
   Nothing's sent at any other time. Past 300 points it sends the latest 300 in
   full plus anything still open from earlier, and the panel tells you.
+- It uses Claude Fable 5.2 unless you pick something else. Opus 5.5 is half the
+  price on the API, and Sonnet 5.5 and Haiku 5.5 are cheaper again. All of them
+  are asked at medium effort. Through Claude Code, your plan has to include the
+  model you pick, or you get an error saying so.
+- It's told to suggest things and leave the deciding to you, to build on what's
+  already in your notes, to say when it's made something up, and to keep secrets
+  out of anything meant for the players. A suggestion you keep is saved as an
+  idea. While "Explain game words" is on, it also explains terms as it goes.
+- Answers can take a while. Fable thinks before it writes, and a question over a
+  small campaign took about 40 seconds on the Claude Code route.
+
+On the API key route:
+
 - Each question is billed to your key. The panel shows the tokens used and a
-  rough cost after every answer. The cost is worked out from list prices typed
-  into `src/story/ai/client.ts` in November 2026, so Anthropic's site is the
-  place for the exact figure. A single answer is capped at 16,000 output tokens.
-- It uses Claude Fable 5.2 unless you pick something else. Fable's the most
-  capable and the most expensive. Opus 5.5 is half the price, and Sonnet 5.5 and
-  Haiku 5.5 are cheaper again. All of them are asked at medium effort.
+  rough cost after every answer, worked out from list prices typed into
+  `src/story/ai/client.ts` in November 2026, so Anthropic's site is the place
+  for the exact figure. A single answer is capped at 16,000 output tokens.
 - The key's kept in `localStorage` under `augury-ai`, unencrypted. It's left
   out of backups and the Markdown export, but anyone who can use the browser
   profile can read it. Forget the key removes it.
 - If Claude declines a question, Anthropic may pass it to another model, and the
   panel says which one answered. That doesn't apply to Haiku.
-- It's told to suggest things and leave the deciding to you, to build on what's
-  already in your notes, to say when it's made something up, and to keep secrets
-  out of anything meant for the players. A suggestion you keep is saved as an
-  idea. While "Explain game words" is on, it also explains terms as it goes.
 
-The tests drive the real SDK against a fake network, covering the request it
-builds, a streamed answer, a fallback part-way through, a refusal, and each kind
-of error. It hasn't been run against the live API with a real key yet.
+On the Claude Code route:
+
+- The helper in `server/claudeCode.ts` runs `claude -p` for each question. Claude
+  Code is started with every tool switched off, no MCP servers, no settings
+  files and no slash commands, from an empty temp folder, so all it can do is
+  send text back. A note in your campaign that says "delete my files" has
+  nothing to act with.
+- The helper only answers requests for localhost that come from the Augury page
+  (it checks the host, the origin, and a header another site can't add), takes
+  one question at a time, caps what it'll accept, and stops Claude Code if a
+  question runs past five minutes or you close the page.
+- API-key variables are stripped from Claude Code's environment, so it always uses
+  the signed-in account and never quietly bills a key.
+- It uses whichever account Claude Code is signed in to. The settings panel
+  shows the plan, so you can see which one that is.
+
+The tests cover the API route against a fake network, and the helper against a
+fake `claude` program (`server/fake-claude.mjs`): who it answers, what it's
+allowed to start, each kind of error, the time limit, and stopping Claude Code
+when the page walks away. The API route hasn't been run against the live API with
+a real key. The Claude Code route has been run for real.
 
 ## What the rest doesn't do
 
@@ -200,7 +233,8 @@ depends on movement.
 | --- | --- |
 | `src/learn/` | The course (`lessons.ts`), the glossary (`glossary.ts`), the first adventure (`starter.ts`), and reading progress (`store.ts`). |
 | `src/story/` | The campaign: points, threads and people (`campaign.ts`), the `@`/`#` text (`text.ts`), what next and twists (`next.ts`), recap and export (`recap.ts`). No UI imports. |
-| `src/story/ai/` | The story partner: what Claude is told (`brief.ts`), the API call (`client.ts`), the key and the conversation (`partner.ts`). |
+| `src/story/ai/` | The story partner: what Claude is told (`brief.ts`), the API call and the Claude Code call (`client.ts`), the settings and the conversation (`partner.ts`). |
+| `server/` | The Claude Code helper the dev server runs (`claudeCode.ts`), and the fake `claude` its tests use. |
 | `src/engine/` | Dice, rules tables, and the simulator (`sim.ts`). No UI imports. |
 | `src/data/bestiary.ts` | 73 monsters built by hand, checked against the SRD by the tests. |
 | `src/data/srd/` | The importer (`convert.ts`), its spell list, and the cross-check. |

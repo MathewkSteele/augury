@@ -1,7 +1,7 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { answerLines, quickAsks } from '../story/ai/brief';
-import { estimateCost, modelInfo, MODELS, PRICES_AS_OF, type ModelId } from '../story/ai/client';
-import { useAiSettings, usePartner, type Exchange } from '../story/ai/partner';
+import { estimateCost, modelInfo, MODELS, PRICES_AS_OF, type BridgeStatus, type ModelId } from '../story/ai/client';
+import { routeReady, useAiSettings, useBridge, usePartner, type Exchange, type Provider } from '../story/ai/partner';
 import { recapSession } from '../story/recap';
 import { useStory } from '../story/store';
 import { preview, rawSegments } from '../story/text';
@@ -18,18 +18,52 @@ function money(dollars: number): string {
   return `$${dollars.toFixed(2)}`;
 }
 
+/** One line saying whether Claude Code can be used right now, and if not, what to do. */
+function bridgeLine(status: BridgeStatus | null, checking: boolean): { ok: boolean; text: string } {
+  if (!status) return { ok: false, text: checking ? 'Looking for Claude Code…' : 'Not checked yet.' };
+  if (!status.available) {
+    return { ok: false, text: status.reason ?? 'Claude Code isn’t available. Start the app with npm run dev, and make sure Claude Code is installed.' };
+  }
+  if (status.loggedIn === false) return { ok: false, text: 'Claude Code is installed but isn’t signed in. Open a terminal and run claude auth login.' };
+  const plan = status.plan ? status.plan[0].toUpperCase() + status.plan.slice(1) : '';
+  return { ok: true, text: `Ready${plan ? `. Claude Code is signed in on the ${plan} plan` : ''}.` };
+}
+
 function Settings() {
+  const provider = useAiSettings((s) => s.provider);
   const apiKey = useAiSettings((s) => s.apiKey);
   const model = useAiSettings((s) => s.model);
+  const setProvider = useAiSettings((s) => s.setProvider);
   const setKey = useAiSettings((s) => s.setKey);
   const setModel = useAiSettings((s) => s.setModel);
   const forget = useAiSettings((s) => s.forget);
+  const status = useBridge((s) => s.status);
+  const checking = useBridge((s) => s.checking);
   const [draft, setDraft] = useState('');
+  useEffect(() => {
+    void useBridge.getState().check(true);
+  }, []);
   const close = () => usePartner.getState().openSettings(false);
   const save = () => {
-    if (draft.trim()) setKey(draft);
+    if (provider === 'api' && draft.trim()) setKey(draft);
     close();
   };
+  const line = bridgeLine(status, checking);
+  const pick = (p: Provider) => (
+    <button
+      className={`route${provider === p ? ' on' : ''}`}
+      role="radio"
+      aria-checked={provider === p}
+      onClick={() => setProvider(p)}
+    >
+      <b>{p === 'claude-code' ? 'Claude Code on this computer' : 'An Anthropic API key'}</b>
+      <span>
+        {p === 'claude-code'
+          ? 'Uses the Claude account Claude Code is already signed in with. No key, and nothing billed per question.'
+          : 'Billed to the key, a few cents a question. Works anywhere the app runs.'}
+      </span>
+    </button>
+  );
   return (
     <div className="scrim" onClick={close}>
       <div
@@ -46,68 +80,105 @@ function Settings() {
             <h3>Story partner</h3>
             <p className="hint">
               Claude reads your campaign notes before it answers, so you can ask it what might happen next, how to play someone, or
-              for a recap. It runs on your own Anthropic API key.
+              for a recap. Pick how it should get its answers.
             </p>
           </div>
-          <label className="lf">
-            <span>Anthropic API key</span>
-            <input
-              className="field"
-              type="password"
-              autoComplete="off"
-              spellCheck={false}
-              autoFocus
-              placeholder={apiKey ? 'Paste a new key to replace the saved one' : 'Paste your key'}
-              value={draft}
-              onChange={(e) => setDraft(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter') save();
-              }}
-            />
-          </label>
-          <p className="hint">
-            {apiKey ? <>A key ending in …{apiKey.slice(-4)} is saved in this browser. </> : null}
-            Get a key at{' '}
-            <a href={KEYS_URL} target="_blank" rel="noreferrer">
-              platform.claude.com/settings/keys
-            </a>
-            . That’s Anthropic’s developer site. It’s billed separately from a Claude subscription, and you’ll need to add some credit
-            there before the key works.
-          </p>
+          <div className="routes" role="radiogroup" aria-label="Where answers come from">
+            {pick('claude-code')}
+            {pick('api')}
+          </div>
+
+          {provider === 'claude-code' ? (
+            <>
+              <p className={`route-status${line.ok ? ' ok' : ''}`} role="status">
+                {line.text}
+              </p>
+              <ul className="notes">
+                <li>
+                  Augury asks Claude Code to answer, through the little helper that runs with <b>npm run dev</b>. That means it works on
+                  this computer, while the app is running, and nowhere else.
+                </li>
+                <li>
+                  Claude Code runs with every tool switched off and from an empty folder, so it can only send text back. It can’t read or
+                  change your files.
+                </li>
+                <li>
+                  It uses the allowance on that Claude account. If you hit your plan’s limit, the partner stops until it resets, and you
+                  can switch to an API key.
+                </li>
+              </ul>
+            </>
+          ) : (
+            <>
+              <label className="lf">
+                <span>Anthropic API key</span>
+                <input
+                  className="field"
+                  type="password"
+                  autoComplete="off"
+                  spellCheck={false}
+                  autoFocus
+                  placeholder={apiKey ? 'Paste a new key to replace the saved one' : 'Paste your key'}
+                  value={draft}
+                  onChange={(e) => setDraft(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') save();
+                  }}
+                />
+              </label>
+              <p className="hint">
+                {apiKey ? <>A key ending in …{apiKey.slice(-4)} is saved in this browser. </> : null}
+                Get a key at{' '}
+                <a href={KEYS_URL} target="_blank" rel="noreferrer">
+                  platform.claude.com/settings/keys
+                </a>
+                . That’s Anthropic’s developer site. It’s billed separately from a Claude subscription, and you’ll need to add some
+                credit there before the key works.
+              </p>
+            </>
+          )}
+
           <label className="lf">
             <span>Model</span>
             <select className="field" value={model} onChange={(e) => setModel(e.target.value as ModelId)}>
               {MODELS.map((m) => (
                 <option key={m.id} value={m.id}>
-                  {m.label} · ${m.in} in, ${m.out} out per million tokens
+                  {provider === 'api' ? `${m.label} · $${m.in} in, $${m.out} out per million tokens` : m.label}
                 </option>
               ))}
             </select>
           </label>
           <p className="hint">
-            {modelInfo(model).note} Those are Anthropic’s list prices from {PRICES_AS_OF}, so check they haven’t changed.
+            {modelInfo(model).note}
+            {provider === 'api'
+              ? ` Those are Anthropic’s list prices from ${PRICES_AS_OF}, so check they haven’t changed.`
+              : ' Your plan has to include the model you pick, or you’ll get an error saying so.'}
           </p>
           <ul className="notes">
             <li>
               Every time you ask something, your campaign notes go to Anthropic, secrets and all, along with the conversation in the
               panel. Nothing’s sent at any other time.
             </li>
-            <li>
-              Each question is billed to your key. You’ll see the tokens used and a rough cost after every answer, and Anthropic’s
-              site has the exact figure.
-            </li>
-            <li>
-              The key’s saved in this browser so you don’t have to paste it again. It isn’t encrypted and it’s left out of backup
-              files. Anyone who can use this browser could read it.
-            </li>
-            <li>
-              If Claude declines to answer something, Anthropic may pass the question to another of its models, and the panel will
-              tell you when that’s happened. That doesn’t apply to Haiku.
-            </li>
+            {provider === 'api' && (
+              <>
+                <li>
+                  Each question is billed to your key. You’ll see the tokens used and a rough cost after every answer, and Anthropic’s
+                  site has the exact figure.
+                </li>
+                <li>
+                  The key’s saved in this browser so you don’t have to paste it again. It isn’t encrypted and it’s left out of backup
+                  files. Anyone who can use this browser could read it.
+                </li>
+                <li>
+                  If Claude declines to answer something, Anthropic may pass the question to another of its models, and the panel will
+                  tell you when that’s happened. That doesn’t apply to Haiku.
+                </li>
+              </>
+            )}
           </ul>
         </div>
         <div className="foot">
-          {apiKey && (
+          {provider === 'api' && apiKey && (
             <button
               className="btn ghost danger"
               style={{ marginRight: 'auto' }}
@@ -222,12 +293,19 @@ function ExchangeCard({ x }: { x: Exchange }) {
           </span>
         </div>
       )}
-      {x.usage && (
+      {x.usage && x.via === 'api' && (
         <p className="xchg-meta">
           {count(x.usage.input + x.usage.cacheRead + x.usage.cacheWrite)} tokens in
           {x.usage.cacheRead > 0 ? ` (${count(x.usage.cacheRead)} re-read from cache at a lower price)` : ''} · {count(x.usage.output)} out ·
           about {money(estimateCost(x.model, x.usage))} at {info.label} list prices
           {x.servedBy ? `. Answered by ${x.servedBy} after ${info.label} declined, so the real price differs` : ''}.
+        </p>
+      )}
+      {x.usage && x.via === 'claude-code' && (
+        <p className="xchg-meta">
+          {count(x.usage.input + x.usage.cacheRead + x.usage.cacheWrite)} tokens in · {count(x.usage.output)} out · through Claude Code,
+          so it comes out of your plan’s allowance and nothing’s billed to a key
+          {x.servedBy ? `. Answered by ${x.servedBy} rather than ${info.label}` : ''}.
         </p>
       )}
       {x.total > x.sent && (
@@ -242,8 +320,15 @@ function ExchangeCard({ x }: { x: Exchange }) {
 export function PartnerPanel() {
   const c = useStory((s) => s.campaign);
   const focus = useStory((s) => s.focus);
-  const hasKey = useAiSettings((s) => !!s.apiKey);
+  const provider = useAiSettings((s) => s.provider);
+  const apiKey = useAiSettings((s) => s.apiKey);
+  const bridge = useBridge((s) => s.status);
+  const checking = useBridge((s) => s.checking);
+  const hasKey = routeReady(provider, apiKey, bridge);
   const model = useAiSettings((s) => s.model);
+  useEffect(() => {
+    if (provider === 'claude-code') void useBridge.getState().check();
+  }, [provider]);
   const exchanges = usePartner((s) => s.exchanges);
   const busy = usePartner((s) => s.busy);
   const settingsOpen = usePartner((s) => s.settingsOpen);
@@ -279,11 +364,14 @@ export function PartnerPanel() {
             character, or write a recap for you.
           </p>
           <p className="hint" style={{ margin: '8px 0 10px' }}>
-            It needs your own Anthropic API key, and each question costs a few cents on that account. The panel shows what each answer
-            cost. Nothing’s sent until you ask.
+            {provider === 'claude-code'
+              ? checking && !bridge
+                ? 'Looking for Claude Code on this computer…'
+                : bridgeLine(bridge, checking).text
+              : 'It needs your own Anthropic API key, and each question costs a few cents on that account. The panel shows what each answer cost. Nothing’s sent until you ask.'}
           </p>
           <button className="btn primary" onClick={() => openSettings(true)}>
-            Set it up with your key
+            {provider === 'claude-code' ? 'Set it up' : 'Set it up with your key'}
           </button>
         </div>
       ) : (
@@ -335,7 +423,8 @@ export function PartnerPanel() {
 
       {hasKey && (
         <p className="hint" style={{ marginTop: 12 }}>
-          Each question sends your campaign notes to Anthropic, secrets included, and is billed to your key. Answers come from{' '}
+          Each question sends your campaign notes to Anthropic, secrets included
+          {provider === 'api' ? ', and is billed to your key' : ', through Claude Code on this computer'}. Answers come from{' '}
           {modelInfo(model).label}. They’re only suggestions, and nothing goes into your story unless you keep it.
         </p>
       )}

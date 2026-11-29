@@ -4,15 +4,20 @@ import { useStory } from '../store';
 import { uid } from '../text';
 import { useLearn } from '../../learn/store';
 import { campaignBrief, instructionsFor, notesBlock } from './brief';
-import { askClaude, DEFAULT_MODEL, MODELS, PartnerError, type ModelId, type Usage } from './client';
+import { askClaude, askViaClaudeCode, bridgeStatus, DEFAULT_MODEL, MODELS, PartnerError, type BridgeStatus, type ModelId, type Usage } from './client';
+
+/** Where answers come from: Claude Code on this computer (the Claude login), or an API key. */
+export type Provider = 'claude-code' | 'api';
 
 /**
- * The API key and model choice. Kept in this browser's storage, in its own slot, so that it
- * never rides along in a campaign backup or export.
+ * Which route to use, the API key, and the model. Kept in this browser's storage, in its own
+ * slot, so that none of it rides along in a campaign backup or export.
  */
 interface SettingsState {
+  provider: Provider;
   apiKey: string;
   model: ModelId;
+  setProvider: (provider: Provider) => void;
   setKey: (key: string) => void;
   setModel: (model: ModelId) => void;
   forget: () => void;
@@ -21,23 +26,63 @@ interface SettingsState {
 export const useAiSettings = create<SettingsState>()(
   persist(
     (set) => ({
+      provider: 'claude-code',
       apiKey: '',
       model: DEFAULT_MODEL,
+      setProvider: (provider) => set({ provider }),
       setKey: (key) => set({ apiKey: key.trim() }),
       setModel: (model) => set({ model: MODELS.some((m) => m.id === model) ? model : DEFAULT_MODEL }),
       forget: () => set({ apiKey: '' }),
     }),
     {
       name: 'augury-ai',
-      version: 2,
-      // Version 2 made Fable the model. A saved key carries over; the earlier default model does not.
-      migrate: (saved, version) => (version < 2 && saved && typeof saved === 'object' ? { ...saved, model: DEFAULT_MODEL } : saved),
+      version: 3,
+      // Version 2 made Fable the model; version 3 added the Claude Code route, which is the default
+      // unless a key was already saved, in which case that choice is kept.
+      migrate: (saved, version) => {
+        if (!saved || typeof saved !== 'object') return saved;
+        let next = saved as Record<string, unknown>;
+        if (version < 2) next = { ...next, model: DEFAULT_MODEL };
+        if (version < 3) next = { ...next, provider: next.apiKey ? 'api' : 'claude-code' };
+        return next;
+      },
     },
   ),
 );
 
+/** Whether the dev server's Claude Code helper is there. Looked up when the panel opens, then kept for a bit. */
+interface BridgeState {
+  status: BridgeStatus | null;
+  checking: boolean;
+  checkedAt: number;
+  check: (force?: boolean) => Promise<BridgeStatus>;
+}
+
+export const useBridge = create<BridgeState>()((set, get) => ({
+  status: null,
+  checking: false,
+  checkedAt: 0,
+  check: async (force = false) => {
+    const { status, checkedAt, checking } = get();
+    if (status && !force && Date.now() - checkedAt < 20_000) return status;
+    if (checking && status) return status;
+    set({ checking: true });
+    const fresh = await bridgeStatus();
+    set({ status: fresh, checking: false, checkedAt: Date.now() });
+    return fresh;
+  },
+}));
+
+/** True when the chosen route is ready to be asked something, as far as can be told without asking. */
+export function routeReady(provider: Provider, apiKey: string, status: BridgeStatus | null): boolean {
+  if (provider === 'api') return !!apiKey;
+  return !!status?.available && status.loggedIn !== false;
+}
+
 export interface Exchange {
   id: string;
+  /** which route answered */
+  via: Provider;
   /** shown above the answer: the button's words, or the question itself */
   label: string;
   question: string;
@@ -83,8 +128,14 @@ export const usePartner = create<PartnerState>()((set, get) => {
     ask: async (question, label) => {
       const text = question.trim();
       if (!text || get().busy) return;
-      const { apiKey, model } = useAiSettings.getState();
-      if (!apiKey) {
+      const { apiKey, model, provider } = useAiSettings.getState();
+      if (provider === 'claude-code') {
+        const status = await useBridge.getState().check();
+        if (!routeReady(provider, apiKey, status)) {
+          set({ settingsOpen: true });
+          return;
+        }
+      } else if (!apiKey) {
         set({ settingsOpen: true });
         return;
       }
@@ -98,12 +149,11 @@ export const usePartner = create<PartnerState>()((set, get) => {
         busy: true,
         exchanges: [
           ...get().exchanges,
-          { id, label: label ?? text, question: text, answer: '', state: 'thinking', model, sent: brief.sent, total: brief.total },
+          { id, via: provider, label: label ?? text, question: text, answer: '', state: 'thinking', model, sent: brief.sent, total: brief.total },
         ],
       });
       try {
-        const reply = await askClaude({
-          apiKey,
+        const request = {
           model,
           system: [instructionsFor(useLearn.getState().explain), notesBlock(brief)],
           messages: [
@@ -114,8 +164,9 @@ export const usePartner = create<PartnerState>()((set, get) => {
             { role: 'user' as const, text },
           ],
           signal: controller.signal,
-          onText: (soFar) => patch(id, { answer: soFar, state: soFar ? 'writing' : 'thinking' }),
-        });
+          onText: (soFar: string) => patch(id, { answer: soFar, state: soFar ? 'writing' : 'thinking' }),
+        };
+        const reply = provider === 'claude-code' ? await askViaClaudeCode(request) : await askClaude({ ...request, apiKey });
         const servedBy = reply.servedBy && reply.servedBy !== model ? reply.servedBy : undefined;
         if (reply.refused) {
           patch(id, {

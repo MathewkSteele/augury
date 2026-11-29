@@ -1637,3 +1637,68 @@ button.act:hover {
     transition: none;
   }
 }
+
+/* ---------- choosing where the story partner gets its answers ---------- */
+
+.routes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.route {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 11px 13px;
+  border: 1px solid var(--line-strong);
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.03);
+  text-align: left;
+  transition: border-color 0.12s, background 0.12s, box-shadow 0.12s;
+}
+
+.route b {
+  font: 700 14px/1.3 var(--display);
+  letter-spacing: 0.04em;
+  color: var(--ink);
+}
+
+.route span {
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--ink-2);
+}
+
+.route:hover {
+  border-color: var(--gold);
+}
+
+.route.on {
+  border-color: var(--gold);
+  background: linear-gradient(180deg, rgba(217, 178, 95, 0.18), rgba(217, 178, 95, 0.05));
+  box-shadow: 0 0 18px rgba(217, 178, 95, 0.18);
+}
+
+.route.on b {
+  color: var(--gold-bright);
+}
+
+.route-status {
+  padding: 8px 12px;
+  border-left: 3px solid var(--warning);
+  border-radius: 0 4px 4px 0;
+  background: rgba(250, 178, 25, 0.08);
+  font-size: 14.5px;
+}
+
+.route-status.ok {
+  border-left-color: var(--good);
+  background: rgba(12, 163, 12, 0.1);
+}
+
+@media (max-width: 560px) {
+  .routes {
+    grid-template-columns: 1fr;
+  }
+}

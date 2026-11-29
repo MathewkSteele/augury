@@ -72,7 +72,18 @@ export interface Reply {
   refused?: string;
 }
 
-export type FailKind = 'stopped' | 'key' | 'permission' | 'model' | 'limit' | 'request' | 'server' | 'network' | 'other';
+export type FailKind =
+  | 'stopped'
+  | 'key'
+  | 'permission'
+  | 'model'
+  | 'limit'
+  | 'request'
+  | 'server'
+  | 'network'
+  | 'login'
+  | 'bridge'
+  | 'other';
 
 /** A failure in words the DM can act on. `kind` says which settings, if any, to look at. */
 export class PartnerError extends Error {
@@ -194,4 +205,135 @@ export async function askClaude(p: AskParams): Promise<Reply> {
     }
     throw new PartnerError('other', err instanceof Error ? err.message : 'Something went wrong asking the partner.');
   }
+}
+
+// ---------- the other route: Claude Code on this computer ----------
+
+export interface BridgeStatus {
+  available: boolean;
+  version?: string;
+  loggedIn?: boolean;
+  plan?: string;
+  reason?: string;
+}
+
+const BRIDGE = '/api/claude';
+
+/** Whether the dev server's Claude Code bridge is there, and whether Claude Code is signed in. */
+export async function bridgeStatus(f: typeof fetch = fetch): Promise<BridgeStatus> {
+  try {
+    const r = await f(`${BRIDGE}/status`, { headers: { 'x-augury': '1' } });
+    if (!r.ok) return { available: false, reason: 'The app isn’t running with the Claude Code helper. Start it with npm run dev.' };
+    const j = (await r.json()) as BridgeStatus;
+    return typeof j.available === 'boolean' ? j : { available: false };
+  } catch {
+    return { available: false, reason: 'Couldn’t reach the Claude Code helper.' };
+  }
+}
+
+export interface AskViaClaudeCodeParams {
+  model: ModelId;
+  system: string[];
+  messages: { role: 'user' | 'assistant'; text: string }[];
+  onText: (soFar: string) => void;
+  signal?: AbortSignal;
+  /** tests only */
+  fetch?: typeof fetch;
+}
+
+/**
+ * Asks through Claude Code instead of the API. The dev server runs `claude -p` and streams
+ * back one JSON object per line: pieces of text, then a closing line with the token counts.
+ */
+export async function askViaClaudeCode(p: AskViaClaudeCodeParams): Promise<Reply> {
+  const f = p.fetch ?? fetch;
+  let res: Response;
+  try {
+    res = await f(BRIDGE, {
+      method: 'POST',
+      // The custom header is what the helper checks to be sure the request came from this page.
+      headers: { 'content-type': 'application/json', 'x-augury': '1' },
+      body: JSON.stringify({ model: p.model, effort: EFFORT, system: p.system, messages: p.messages }),
+      signal: p.signal,
+    });
+  } catch (err) {
+    if (p.signal?.aborted) throw new PartnerError('stopped', 'Stopped.');
+    void err;
+    throw new PartnerError('bridge', 'Couldn’t reach the Claude Code helper. Check that npm run dev is still running.');
+  }
+  if (!res.ok || !res.body) {
+    let why = '';
+    try {
+      why = ((await res.json()) as { error?: string }).error ?? '';
+    } catch {
+      /* no detail */
+    }
+    if (res.status === 429) throw new PartnerError('limit', why || 'Claude Code is still busy with the last question.');
+    throw new PartnerError('bridge', why || 'The Claude Code helper isn’t running. Start the app with npm run dev.');
+  }
+
+  let soFar = '';
+  let done: { usage: Usage; stop: string | null; model: string } | null = null;
+  let failed: PartnerError | null = null;
+  const handle = (line: string) => {
+    let e: { t?: string; [k: string]: unknown };
+    try {
+      e = JSON.parse(line);
+    } catch {
+      return;
+    }
+    if (e.t === 'text' && typeof e.text === 'string') {
+      soFar += e.text;
+      p.onText(soFar);
+    } else if (e.t === 'done') {
+      const u = (e.usage ?? {}) as Partial<Usage>;
+      done = {
+        usage: { input: u.input ?? 0, output: u.output ?? 0, cacheRead: u.cacheRead ?? 0, cacheWrite: u.cacheWrite ?? 0 },
+        stop: typeof e.stop === 'string' ? e.stop : null,
+        model: typeof e.model === 'string' ? e.model : p.model,
+      };
+    } else if (e.t === 'error') {
+      const message = typeof e.message === 'string' ? e.message : 'Claude Code reported an error.';
+      const kind = e.kind === 'login' ? 'login' : e.kind === 'limit' ? 'limit' : e.kind === 'model' ? 'model' : e.kind === 'missing' ? 'bridge' : 'other';
+      failed = new PartnerError(
+        kind,
+        kind === 'login'
+          ? 'Claude Code isn’t signed in. Open a terminal, run claude auth login, then try again.'
+          : kind === 'limit'
+            ? `Your Claude plan says it’s out of room for now: ${message}`
+            : kind === 'model'
+              ? `Your Claude plan can’t use ${modelInfo(p.model).label}: ${message}`
+              : kind === 'bridge'
+                ? 'Claude Code isn’t installed on this computer, or isn’t on the PATH.'
+                : `Claude Code said: ${message}`,
+      );
+    }
+  };
+
+  try {
+    const reader = res.body.getReader();
+    const decoder = new TextDecoder();
+    let carry = '';
+    for (;;) {
+      const { value, done: end } = await reader.read();
+      if (end) break;
+      carry += decoder.decode(value, { stream: true });
+      let at: number;
+      while ((at = carry.indexOf('\n')) >= 0) {
+        const line = carry.slice(0, at).trim();
+        carry = carry.slice(at + 1);
+        if (line) handle(line);
+      }
+    }
+    if (carry.trim()) handle(carry.trim());
+  } catch {
+    if (p.signal?.aborted) throw new PartnerError('stopped', 'Stopped.');
+    throw new PartnerError('bridge', 'The connection to the Claude Code helper dropped part-way through.');
+  }
+  if (failed) throw failed;
+  if (!done) throw new PartnerError('bridge', 'The Claude Code helper stopped without finishing the answer.');
+  const finished = done as { usage: Usage; stop: string | null; model: string };
+  const reply: Reply = { text: soFar.trim(), usage: finished.usage, stop: finished.stop, servedBy: finished.model };
+  if (finished.stop === 'refusal') reply.refused = 'unspecified';
+  return reply;
 }
