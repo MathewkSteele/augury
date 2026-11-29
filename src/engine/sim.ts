@@ -1202,25 +1202,25 @@ export function judge(s: {
   let blurb: string;
   switch (tier) {
     case 'Slaughter':
-      blurb = `The party is wiped out ${pct(s.tpk)} of the time. Run this only if you mean to end the campaign, or give them a way out.`;
+      blurb = `The party gets wiped out ${pct(s.tpk)} of the time. Only run this if you want the campaign to end, or if you’ve given them a way out.`;
       break;
     case 'Lethal':
-      blurb = `A total party kill ${pct(s.tpk)} of the time, and somebody dies in ${pct(s.anyDeath)} of fights. This is a boss fight with real funerals.`;
+      blurb = `The whole party dies ${pct(s.tpk)} of the time, and at least one character dies in ${pct(s.anyDeath)} of fights. Only use it if you’re ready for characters to die.`;
       break;
     case 'Deadly':
-      blurb = `They usually win (${pct(s.win)}), but a character dies in ${pct(s.anyDeath)} of fights and the whole party falls in ${pct(s.tpk)}.`;
+      blurb = `They usually win (${pct(s.win)}), but a character dies in ${pct(s.anyDeath)} of fights and the whole party goes down in ${pct(s.tpk)}.`;
       break;
     case 'Hard':
-      blurb = `The party wins ${pct(s.win)} of the time in ${rounds}. Someone hits the floor in ${pct(s.anyDown)} of fights; a death is unlikely (${pct(s.anyDeath)}) but on the table.`;
+      blurb = `The party wins ${pct(s.win)} of the time in ${rounds}. Someone drops in ${pct(s.anyDown)} of fights, and a death is possible (${pct(s.anyDeath)}).`;
       break;
     case 'Medium':
-      blurb = `A fair fight. They win in ${rounds} and lose ${pct(s.hpLost)} of their hit points; someone drops in ${pct(s.anyDown)} of fights.`;
+      blurb = `A fair fight. They win in ${rounds} and lose ${pct(s.hpLost)} of their hit points, and someone drops in ${pct(s.anyDown)} of fights.`;
       break;
     case 'Easy':
-      blurb = `Comfortable. Over in ${rounds} for ${pct(s.hpLost)} of their hit points, and almost nobody goes down.`;
+      blurb = `An easy one. It’s over in ${rounds}, they lose ${pct(s.hpLost)} of their hit points, and hardly anyone goes down.`;
       break;
     default:
-      blurb = `A speed bump. Over in ${rounds} with barely a scratch (${pct(s.hpLost)} of their hit points).`;
+      blurb = `No real threat. It’s over in ${rounds} and costs them ${pct(s.hpLost)} of their hit points.`;
   }
   return { omen, tier, blurb };
 }

@@ -445,7 +445,7 @@ export function TableView({ onCommand }: { onCommand: () => void }) {
                 {onDeck && onDeck.id !== active.id ? `, then ${onDeck.name}` : ''}
               </>
             ) : (
-              'Nobody is in the fight'
+              'Nobody’s in the fight'
             )}
           </span>
           <span className="spacer" />
@@ -469,7 +469,7 @@ export function TableView({ onCommand }: { onCommand: () => void }) {
             className="btn small ghost danger"
             onClick={() => {
               const line = fightLine(combat);
-              const ask = line ? 'End this fight and clear the table? A line about it is added to the story.' : 'End this fight and clear the table?';
+              const ask = line ? 'End this fight? A line about it gets added to the story.' : 'End this fight?';
               if (!window.confirm(ask)) return;
               if (line) useStory.getState().addPoint(line, 'beat');
               act().endCombat();

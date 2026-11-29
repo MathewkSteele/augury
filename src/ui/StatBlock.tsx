@@ -204,7 +204,7 @@ export function StatBlock({ def, subtitle, spent = [], onRoll, onLegendary, chil
         </div>
       )}
       {monster?.auto && (
-        <div className="origin">Read from the SRD wording by the importer. Not tuned by hand.</div>
+        <div className="origin">Imported automatically from the SRD text and not checked by hand.</div>
       )}
     </div>
   );

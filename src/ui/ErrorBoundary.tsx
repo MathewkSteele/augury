@@ -28,8 +28,8 @@ export class ErrorBoundary extends Component<Props, { error: Error | null }> {
       <main style={{ padding: '16px 20px' }}>
         <section className="panel">
           <div className="empty" role="alert">
-            <h3>This screen hit an error</h3>
-            <p>Nothing was lost. Your campaign and your table are saved in this browser. The other screens still work.</p>
+            <h3>Something broke on this screen</h3>
+            <p>You haven’t lost anything. Your campaign and your fight are saved in this browser, and the other screens still work.</p>
             <p className="hint" style={{ marginTop: 8 }}>
               {error.message}
             </p>

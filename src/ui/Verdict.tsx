@@ -62,20 +62,20 @@ function BookLine({ book, tier }: { book: BookRating; tier: Tier }) {
   const gap = TIER_RANK[tier] - BOOK_RANK[book.label];
   const take =
     gap <= -2
-      ? 'The book badly overrates this fight.'
+      ? 'That’s a lot easier than the official rating says.'
       : gap === -1
-        ? 'The book rates it a notch harder than it plays.'
+        ? 'That’s a bit easier than the official rating says.'
         : gap >= 2
-          ? 'The book badly underrates this fight.'
+          ? 'That’s a lot harder than the official rating says.'
           : gap === 1 && book.label !== 'Deadly'
-            ? 'It plays a notch harder than the book says.'
+            ? 'That’s a bit harder than the official rating says.'
             : gap >= 1
-              ? 'The book stops counting at Deadly; this goes well past it.'
-              : 'The book and the dice agree.';
+              ? 'The official scale tops out at Deadly, and this is well past it.'
+              : 'The two agree.';
   return (
     <div className="book">
-      <Term id="by-the-book">By the book</Term> this is <b>{book.label}</b> ({book.adjustedXp.toLocaleString()} adjusted XP; Deadly starts at{' '}
-      {book.thresholds.deadly.toLocaleString()}). Played out, it is <b>{tier}</b>. {take}
+      <Term id="by-the-book">By the book</Term> this is <b>{book.label}</b> ({book.adjustedXp.toLocaleString()} adjusted XP, and Deadly starts at{' '}
+      {book.thresholds.deadly.toLocaleString()}). Played out, it comes out as <b>{tier}</b>. {take}
     </div>
   );
 }
@@ -320,7 +320,7 @@ export function Verdict({ summary: s, book, party, blind, onReroll }: Props) {
       <BookLine book={book} tier={v.tier} />
       {(blind.length > 0 || highLevel) && (
         <div className="blind">
-          <b>Blind spots in this reading.</b> The numbers above don't account for these:
+          These aren’t counted in the numbers above:
           <ul>
             {blind.map((b) => (
               <li key={b.name}>
@@ -356,13 +356,13 @@ export function Verdict({ summary: s, book, party, blind, onReroll }: Props) {
 
       <div className="charts">
         <div className="chart-card">
-          <h3>The damage race</h3>
-          <div className="sub">Average share of hit points left, round by round</div>
+          <h3>Hit points left, round by round</h3>
+          <div className="sub">The average share each side still has</div>
           <HpRace data={s.timeline} />
         </div>
         <div className="chart-card">
-          <h3>How many hit the floor</h3>
-          <div className="sub">Share of fights by characters dropped to 0 HP</div>
+          <h3>How many characters dropped</h3>
+          <div className="sub">Share of fights where that many hit 0</div>
           <DownsBars hist={s.downsHist} />
         </div>
       </div>
