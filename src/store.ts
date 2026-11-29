@@ -112,7 +112,7 @@ function newMonster(monsterId: string, name: string, init: number, rollHp: boole
   };
 }
 
-export type Tab = 'story' | 'plan' | 'table';
+export type Tab = 'learn' | 'story' | 'plan' | 'table';
 
 interface State {
   tab: Tab;
@@ -134,6 +134,8 @@ interface State {
   addMonster: (monsterId: string, n?: number) => void;
   setCount: (monsterId: string, count: number) => void;
   clearEncounter: () => void;
+  /** Set up a fight from a lesson: put the party at one level, replace the encounter, and show it. */
+  loadFight: (level: number, groups: Group[]) => void;
   setRuthless: (on: boolean) => void;
   setFormation: (f: Formation) => void;
   reroll: () => void;
@@ -174,7 +176,7 @@ export const useStore = create<State>()(
       };
 
       return {
-        tab: 'story',
+        tab: 'learn',
         party: STARTER,
         condition: 'fresh',
         groups: [{ monsterId: 'goblin', count: 4 }],
@@ -213,6 +215,16 @@ export const useStore = create<State>()(
                 : get().groups.map((g) => (g.monsterId === monsterId ? { ...g, count: Math.min(40, count) } : g)),
           }),
         clearEncounter: () => set({ groups: [] }),
+        loadFight: (level, groups) =>
+          set({
+            party: (get().party.length ? get().party : STARTER).map((p) => ({ ...p, level: Math.max(1, Math.min(20, level)) })),
+            groups: groups
+              .filter((g) => MONSTER_BY_ID.has(g.monsterId))
+              .map((g) => ({ monsterId: g.monsterId, count: Math.max(1, Math.min(40, g.count)) })),
+            condition: 'fresh',
+            ruthless: false,
+            tab: 'plan',
+          }),
         setRuthless: (ruthless) => set({ ruthless }),
         setFormation: (formation) => set({ formation }),
         reroll: () => set({ seed: get().seed + 1 }),
@@ -416,9 +428,10 @@ export const useStore = create<State>()(
     },
     {
       name: 'augury',
-      version: 2,
-      // Version 2 added the Story screen and opens on it. Everything else carries over.
-      migrate: (saved, version) => (version < 2 && saved && typeof saved === 'object' ? { ...saved, tab: 'story' } : saved),
+      version: 3,
+      // Version 2 added the Story screen and version 3 the Learn screen; each opens on the new one once.
+      // Everything else carries over.
+      migrate: (saved, version) => (version < 3 && saved && typeof saved === 'object' ? { ...saved, tab: 'learn' } : saved),
       partialize: (s) => ({
         tab: s.tab,
         party: s.party,

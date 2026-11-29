@@ -1,13 +1,24 @@
 # Augury
 
-A dungeon master's companion for 5e. You type what happens as it happens; it
-keeps the threads, the people and the promises, and tells you what is overdue
-before the next session. It also plays an encounter out a few thousand times
-before you run it, and runs the initiative order at the table.
+A dungeon master's companion for 5e, built for someone who has never run a game.
+It teaches you how to do it, explains its own words as you go, and then helps
+you do it: you type what happens as it happens, and it keeps the threads, the
+people and the promises, and tells you what is overdue before the next session.
+It also plays a fight out a few thousand times before you run it, and runs the
+turn order at the table.
 
 ## What it does
 
-- **Tell the story.** The first screen. Type a point and press Enter: "The party
+- **Learn.** The first screen. A course of 20 short lessons, from "what is this
+  game" to running a good table, ending with a complete first adventure to run
+  ("Last Ferry to Hollowmere": five scenes, one gentle fight).
+  - Lessons have "Try it" buttons that set things up in the app: a practice
+    fight, the first adventure, an example campaign three sessions in.
+  - Every game word and every Augury word is in a glossary of about 80 entries.
+    Words with a dotted underline open their explanation where they stand, on
+    every screen. Turn that off on the Learn screen once you no longer need it.
+  - `Ctrl+K`, then `what is initiative`, explains a word from anywhere.
+- **Story.** Type a point and press Enter: "The party
   spared @Grik at the mill. #[The Black Hand]". `@name` tags a person, place,
   faction or thing and `#thread` ties the point to a plot line; both are created
   the first time you type them, and renaming one renames it everywhere.
@@ -35,18 +46,18 @@ before you run it, and runs the initiative order at the table.
     Ending a fight on the table adds a line about it.
   - The Campaign menu saves and opens backup files and copies the whole
     campaign as Markdown.
-- **Read the omens.** Build a party and an encounter. Augury simulates the fight
+- **Plan a fight.** Build a party and an encounter. Augury simulates the fight
   (initiative, attacks, saves, conditions, death saves, legendary actions, spell
   slots) and reports the odds: party wins, total party kill, who drops, who dies,
   how many rounds, how much it costs them. It puts that next to the by-the-book
   rating so you can see where the book is wrong.
-- **Run the table.** One click turns the encounter into an initiative tracker.
+- **Run a fight.** One click turns the encounter into an initiative tracker.
   Click a monster's action to roll it; Augury shows which characters the roll
   hits and applies the damage. Recharge abilities are rolled at the start of the
   monster's turn. Death saves, conditions, concentration checks and legendary
   actions are tracked.
 - **Command bar** (`Ctrl+K` or `/`). Type `2d6+3`, `adv+5`, `4d6kh3`, a monster
-  name, a condition, `next`, or `note …` for the story.
+  name, a condition, a game word, `next`, or `note …` for the story.
 - **Player screen.** A second window for the TV: turn order, and monster health
   as a word ("Bloodied") rather than a number.
 
@@ -82,6 +93,21 @@ All 334 monster records of the SRD 5.1, from the open
 - The other 261 are used as imported. Their stat block says so, and lists in the SRD's own
   words everything the importer could not turn into something the simulator plays:
   grapples and swallows, charms, curses, auras, anything that depends on movement.
+
+## What the course is, and is not
+
+- The rules it teaches are the 2014 fifth edition rules in the SRD 5.1, the same
+  ones the monsters come from. The free rules on D&D Beyond are now the 2024
+  revision. The two are close, and the course says so where it matters.
+- The advice on running a table is common practice among game masters, written
+  for this app. It is one good way to run a game, not the only one.
+- It is reading, with things to try. It does not test you, and it cannot watch
+  your table. The story partner, if you set it up, coaches from your own notes
+  while "Explain game words" is on.
+- Two fights are quoted with numbers (three bandits, four goblins). A test
+  re-runs both through the simulator, so the text cannot drift from what the
+  app shows.
+- It does not make characters. Players need their own sheets.
 
 ## What the story screen does not do
 
@@ -163,6 +189,7 @@ The big ones:
 
 | Path | What |
 | --- | --- |
+| `src/learn/` | The course (`lessons.ts`), the glossary (`glossary.ts`), the first adventure (`starter.ts`), and reading progress (`store.ts`). |
 | `src/story/` | The campaign: points, threads, people (`campaign.ts`), the `@`/`#` text (`text.ts`), "what next" and twists (`next.ts`), recap and export (`recap.ts`). No UI imports. |
 | `src/story/ai/` | The story partner: what Claude is told (`brief.ts`), the API call (`client.ts`), the key and the conversation (`partner.ts`). |
 | `src/engine/` | Dice, rules tables, and the simulator (`sim.ts`). No UI imports. |

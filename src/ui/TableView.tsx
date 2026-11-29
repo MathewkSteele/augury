@@ -9,6 +9,7 @@ import { newLogId, useStore, type Combat, type Combatant, type LogEntry } from '
 import { fightLine } from '../story/fight';
 import { useStory } from '../story/store';
 import { rollAction, SAVE_ABBR } from './rolls';
+import { Term } from './Term';
 import { StatBlock } from './StatBlock';
 
 const stop = (e: MouseEvent) => e.stopPropagation();
@@ -203,7 +204,9 @@ function Row({ c, active, selected }: { c: Combatant; active: boolean; selected:
       </div>
       {c.side === 'pc' && c.hp === 0 && !c.dead && (
         <div className="ds" onClick={stop}>
-          <span>Death saves</span>
+          <span>
+            <Term id="death-save">Death saves</Term>
+          </span>
           <Pips total={3} filled={c.dsPass} kind="pass" label="Successes" />
           <Pips total={3} filled={c.dsFail} kind="fail" label="Failures" />
           <button className="btn small" onClick={rollDeathSave}>
@@ -404,8 +407,8 @@ export function TableView({ onCommand }: { onCommand: () => void }) {
       <main className="table" style={{ gridTemplateColumns: '1fr' }}>
         <section className="panel">
           <div className="empty">
-            <h3>No fight on the table</h3>
-            <p>Build an encounter, read the omens, then hit “Run this fight”.</p>
+            <h3>No fight is running</h3>
+            <p>Choose the monsters on “Plan a fight”, check the verdict, then press “Run this fight”.</p>
             <button className="btn primary" style={{ marginTop: 14 }} onClick={() => setTab('plan')}>
               Build an encounter
             </button>
@@ -432,7 +435,9 @@ export function TableView({ onCommand }: { onCommand: () => void }) {
     <main className="table">
       <section className="panel">
         <div className="turnbar">
-          <span className="round">Round {combat.round}</span>
+          <span className="round">
+            <Term id="round">Round</Term> {combat.round}
+          </span>
           <span className="who">
             {active ? (
               <>

@@ -5,6 +5,8 @@ import { useAiSettings, usePartner, type Exchange } from '../story/ai/partner';
 import { recapSession } from '../story/recap';
 import { useStory } from '../story/store';
 import { preview, rawSegments } from '../story/text';
+import { useLearn } from '../learn/store';
+import { Term } from './Term';
 
 const KEYS_URL = 'https://platform.claude.com/settings/keys';
 
@@ -250,7 +252,8 @@ export function PartnerPanel() {
   const clear = usePartner((s) => s.clear);
   const openSettings = usePartner((s) => s.openSettings);
   const [q, setQ] = useState('');
-  const asks = useMemo(() => quickAsks(c, recapSession(c), focus), [c, focus]);
+  const beginner = useLearn((s) => s.explain);
+  const asks = useMemo(() => quickAsks(c, recapSession(c), focus, beginner), [c, focus, beginner]);
 
   const send = () => {
     if (!q.trim() || busy) return;
@@ -262,7 +265,7 @@ export function PartnerPanel() {
     <section className="panel partner">
       <div className="section-title">
         <span role="heading" aria-level={2}>
-          Story partner
+          <Term id="story-partner">Story partner</Term>
         </span>
         <button className="btn small ghost" onClick={() => openSettings(true)}>
           {hasKey ? 'Settings' : 'Set up'}
@@ -296,7 +299,7 @@ export function PartnerPanel() {
             <textarea
               className="field"
               rows={2}
-              placeholder="Ask about your campaign, or follow up on the last answer"
+              placeholder={beginner ? 'Ask about your campaign, a rule, or how to handle something at the table' : 'Ask about your campaign, or follow up on the last answer'}
               aria-label="Ask the story partner"
               value={q}
               onChange={(e) => setQ(e.target.value)}

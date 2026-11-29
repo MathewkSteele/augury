@@ -30,6 +30,21 @@ How to write the answer:
 - When you name a person, faction, place or thing from the notes, write it as @[Name], and a thread as #[Title], with the brackets and the exact spelling used in the notes. The app turns these into links. Use the same form for a new named character you propose. Do not use @ or # for anything else.
 - Answer directly. No preamble about what you are about to do, and no closing offer of further help.`;
 
+/**
+ * Added while "Explain game words" is on, which is how the app knows the DM is still learning.
+ */
+export const BEGINNER_NOTE = `One more thing about this DM: they are new. They have never run a game and have barely played one, and they are using this app to learn. So teach while you help.
+- The first time you use a game term (initiative, saving throw, DC, advantage, and the like), say in a few words what it means.
+- Give the reason behind a suggestion, not only the suggestion, so they can make the next call themselves.
+- Where it would help, give them the actual words they could say out loud at the table.
+- If they ask how a rule works, explain the fifth edition rule plainly as it stands in the 2014 rules the app follows, and say so when you are not sure. A quick fair ruling they can use tonight is worth more to them than a perfect citation.
+- Be encouraging in a specific, honest way. Do not flatter, and do not bury them in options: two good ones beat five.`;
+
+/** The first system block: how to help, plus how to teach when the DM is new. */
+export function instructionsFor(beginner: boolean): string {
+  return beginner ? `${INSTRUCTIONS}\n\n${BEGINNER_NOTE}` : INSTRUCTIONS;
+}
+
 const always = (s: string): string => s.replace(/\s+/g, ' ').trim();
 const sentence = (s: string): string => (/[.!?…"”')\]]$/.test(s) ? s : `${s}.`);
 
@@ -140,8 +155,22 @@ export interface QuickAsk {
 }
 
 /** The ready-made questions. The last one depends on what the DM has opened on the left. */
-export function quickAsks(c: Campaign, recapOf: number, focus: { type: 'thread' | 'entity'; id: string } | null): QuickAsk[] {
-  const asks: QuickAsk[] = [
+export function quickAsks(
+  c: Campaign,
+  recapOf: number,
+  focus: { type: 'thread' | 'entity'; id: string } | null,
+  beginner = false,
+): QuickAsk[] {
+  const asks: QuickAsk[] = [];
+  if (beginner) {
+    asks.push({
+      id: 'coach',
+      label: 'Coach me for next session',
+      prompt:
+        'I am new to running the game. Walk me through getting ready for the next session from these notes, as a short numbered list: what to decide beforehand, what to write down, and what I can safely leave to make up on the night. Explain any term I might not know, and finish with the one thing most likely to go wrong and what to do if it does.',
+    });
+  }
+  asks.push(
     {
       id: 'next',
       label: 'What could happen next?',
@@ -159,7 +188,7 @@ export function quickAsks(c: Campaign, recapOf: number, focus: { type: 'thread' 
       label: `Recap session ${recapOf} aloud`,
       prompt: `Write a recap of session ${recapOf} for me to read aloud to the players at the start of the next one. About 120 words, spoken to the players as "you", in the past tense, with a little atmosphere. Only what the party saw or learned. End on the most pressing open question. This one is a single passage, not a list.`,
     },
-  ];
+  );
   const thread = focus?.type === 'thread' ? c.threads.find((t) => t.id === focus.id) : undefined;
   const entity = focus?.type === 'entity' ? c.entities.find((e) => e.id === focus.id) : undefined;
   if (thread) {

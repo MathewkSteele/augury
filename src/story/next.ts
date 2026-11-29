@@ -1,4 +1,4 @@
-import { isOpen, lastSeen } from './campaign';
+import { inStory, isOpen, lastSeen } from './campaign';
 import { mark, plain, toRaw } from './text';
 import type { Campaign } from './types';
 
@@ -115,8 +115,10 @@ export function whatNext(c: Campaign): Prompt[] {
     });
   }
 
+  // Nothing is overdue before the first session: a secret needs a clue only once play has begun.
+  const played = c.points.some(inStory);
   const secrets: Prompt[] = [];
-  for (const t of c.threads) {
+  for (const t of played ? c.threads : []) {
     if (!t.open || !t.truth.trim()) continue;
     if (c.points.some((p) => p.kind === 'clue' && p.threads.includes(t.id))) continue;
     secrets.push({
@@ -127,7 +129,7 @@ export function whatNext(c: Campaign): Prompt[] {
       ref: { type: 'thread', id: t.id },
     });
   }
-  for (const e of c.entities) {
+  for (const e of played ? c.entities : []) {
     if (e.gone || !e.secret.trim()) continue;
     if (c.points.some((p) => p.kind === 'clue' && p.cast.includes(e.id))) continue;
     secrets.push({

@@ -3,6 +3,7 @@ import { CLASSES } from '../data/kits';
 import type { BookRating } from '../engine/rules';
 import { MODEL_NOTES, type Omen, type SimSummary, type Tier, type UnitSummary } from '../engine/sim';
 import type { PcDef } from '../engine/types';
+import { Term } from './Term';
 
 const pct = (x: number): string => {
   const p = x * 100;
@@ -73,7 +74,7 @@ function BookLine({ book, tier }: { book: BookRating; tier: Tier }) {
               : 'The book and the dice agree.';
   return (
     <div className="book">
-      By the book this is <b>{book.label}</b> ({book.adjustedXp.toLocaleString()} adjusted XP; Deadly starts at{' '}
+      <Term id="by-the-book">By the book</Term> this is <b>{book.label}</b> ({book.adjustedXp.toLocaleString()} adjusted XP; Deadly starts at{' '}
       {book.thresholds.deadly.toLocaleString()}). Played out, it is <b>{tier}</b>. {take}
     </div>
   );
@@ -310,7 +311,9 @@ export function Verdict({ summary: s, book, party, blind, onReroll }: Props) {
         <OmenMark omen={v.omen} />
         <div>
           <div className="omen-word">{v.omen}</div>
-          <div className="omen-tier">{v.tier} encounter</div>
+          <div className="omen-tier">
+            <Term id="verdict">{v.tier} encounter</Term>
+          </div>
         </div>
       </div>
       <p className="omen-blurb">{v.blurb}</p>

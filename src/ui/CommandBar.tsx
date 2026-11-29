@@ -4,6 +4,8 @@ import { describeRoll, isDice, roll } from '../engine/dice';
 import { tableRng } from '../engine/rng';
 import { crLabel } from '../engine/rules';
 import { CONDITION_IDS } from '../engine/types';
+import { searchTerms } from '../learn/glossary';
+import { useLearn } from '../learn/store';
 import { newLogId, useStore, type Tab } from '../store';
 import { readPrefix } from '../story/campaign';
 import { useStory } from '../story/store';
@@ -12,9 +14,10 @@ import { KIND_LABEL } from '../story/types';
 import { openPlayerScreen } from './windows';
 
 const GO: [Tab, string][] = [
+  ['learn', 'Go to Learn'],
   ['story', 'Go to the story'],
-  ['plan', 'Go to the omens'],
-  ['table', 'Go to the table'],
+  ['plan', 'Go to Plan a fight'],
+  ['table', 'Go to Run a fight'],
 ];
 
 const clip = (s: string, n = 60): string => (s.length > n ? `${s.slice(0, n - 1)}…` : s);
@@ -131,6 +134,27 @@ export function CommandBar({ onClose }: { onClose: () => void }) {
       for (const c of CONDITION_IDS) {
         if (c.startsWith(needle)) out.push({ id: `c-${c}`, kind: 'Rule', label: c, def: CONDITIONS[c] });
       }
+      // Any game word, explained. Enter opens the lesson that teaches it.
+      const asked = needle
+        .replace(/^(what is|what's|what’s|whats|what are|what does|define|explain|meaning of)\s+(an?\s+|the\s+)?/, '')
+        .replace(/\s+mean\??$|\?+$/g, '')
+        .trim();
+      for (const t of searchTerms(asked, 4)) {
+        const lesson = t.lesson;
+        out.push({
+          id: `t-${t.id}`,
+          kind: 'Meaning',
+          label: t.term,
+          def: t.more ? `${t.short} ${t.more}` : t.short,
+          right: lesson ? 'Lesson' : undefined,
+          run: lesson
+            ? () => {
+                useLearn.getState().open(lesson);
+                s().setTab('learn');
+              }
+            : undefined,
+        });
+      }
       // Anything that is not a roll can also go into the story. It sits last, so it never steals Enter from a match.
       out.push(story(q));
     }
@@ -151,7 +175,7 @@ export function CommandBar({ onClose }: { onClose: () => void }) {
         <input
           ref={input}
           className="cmd-input"
-          placeholder="2d6+3 · adv+5 · goblin · prone · note the mill burned down"
+          placeholder="2d6+3 · adv+5 · goblin · what is initiative · note the mill burned down"
           aria-label="Command"
           value={q}
           onChange={(e) => setQ(e.target.value)}

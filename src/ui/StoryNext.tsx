@@ -1,9 +1,10 @@
 import { useMemo, useState } from 'react';
-import { isEmpty, patchPoint, tickThread } from '../story/campaign';
+import { inStory, isEmpty, patchPoint, tickThread } from '../story/campaign';
 import { QUIET_AFTER, twist, whatNext, type Prompt } from '../story/next';
 import { recap, recapSession, recapText } from '../story/recap';
 import { useStory } from '../story/store';
 import { preview } from '../story/text';
+import { Term } from './Term';
 
 const FIRST = 6;
 
@@ -47,7 +48,7 @@ export function NextPanel() {
   return (
     <section className="panel">
       <h2>
-        What next
+        <Term id="what-next">What next</Term>
         {prompts.length > 0 && <span className="count">{prompts.length}</span>}
       </h2>
       {empty && (
@@ -69,7 +70,9 @@ export function NextPanel() {
       )}
 
       <div className="twist">
-        <div className="section-title">A twist</div>
+        <div className="section-title">
+          <Term id="twist">A twist</Term>
+        </div>
         {tw && <p className="twist-text">{preview(tw, c)}</p>}
         <div className="row" style={{ flexWrap: 'wrap' }}>
           <button className="btn small" onClick={() => setTw(twist(c))}>
@@ -113,7 +116,7 @@ export function RecapPanel() {
   const [picked, setPicked] = useState<number | null>(null);
   const [dm, setDm] = useState(false);
   const [copied, setCopied] = useState('');
-  const withPoints = useMemo(() => c.sessions.filter((s) => c.points.some((p) => p.session === s.n)).map((s) => s.n), [c]);
+  const withPoints = useMemo(() => c.sessions.filter((s) => c.points.some((p) => p.session === s.n && inStory(p))).map((s) => s.n), [c]);
   const session = picked !== null && withPoints.includes(picked) ? picked : recapSession(c);
   const r = useMemo(() => recap(c, session), [c, session]);
   if (!withPoints.length) return null;
@@ -132,7 +135,7 @@ export function RecapPanel() {
     <section className="panel">
       <div className="section-title">
         <span role="heading" aria-level={2}>
-          Last time
+          <Term id="recap">Last time</Term>
         </span>
         {withPoints.length > 1 && (
           <select className="field recap-pick" aria-label="Session to recap" value={session} onChange={(e) => setPicked(Number(e.target.value))}>

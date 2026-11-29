@@ -20,6 +20,7 @@ import { complete, completionAt, link, plain, segments, toRaw } from '../story/t
 import { KIND_LABEL, OPEN_KINDS, POINT_KINDS, type Campaign, type Point, type PointKind } from '../story/types';
 import { NextPanel, RecapPanel } from './StoryNext';
 import { PartnerPanel } from './StoryPartner';
+import { Term } from './Term';
 import { CastPanel, ThreadsPanel } from './StoryRail';
 
 /** The box you type into while the game is running. Enter adds the point. */
@@ -477,7 +478,9 @@ export function StoryView() {
             {ideas.length > 0 && (
               <div className="sess ideas">
                 <div className="sess-head">
-                  <h3>Ideas</h3>
+                  <h3>
+                    <Term id="idea">Ideas</Term>
+                  </h3>
                   <span className="hint">
                     not part of the story yet · {ideas.length} {ideas.length === 1 ? 'idea' : 'ideas'}
                   </span>

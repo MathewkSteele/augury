@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { addEntity, addThread, countFor, lastSeen, patchEntity, patchThread, removeEntity, removeThread } from '../story/campaign';
 import { useStory } from '../story/store';
 import { ENTITY_KINDS, STANCES, type Campaign, type Entity, type EntityKind, type Thread } from '../story/types';
+import { Term } from './Term';
 
 const CLOCK_SIZES = [0, 4, 6, 8];
 
@@ -65,7 +66,9 @@ function ThreadEditor({ t }: { t: Thread }) {
         <textarea className="field" rows={3} value={t.truth} onChange={(e) => patch({ truth: e.target.value })} />
       </label>
       <div className="lf">
-        <span>Countdown clock</span>
+        <span>
+          <Term id="clock">Countdown clock</Term>
+        </span>
         <div className="seg" role="group" aria-label="Clock size">
           {CLOCK_SIZES.map((n) => (
             <button key={n} aria-pressed={t.clock === n} onClick={() => patch({ clock: n })}>
@@ -130,7 +133,7 @@ export function ThreadsPanel() {
   return (
     <section className="panel">
       <h2>
-        Threads
+        <Term id="thread">Threads</Term>
         {c.threads.length > 0 && <span className="count">{open.length} open</span>}
       </h2>
       {!c.threads.length && (
@@ -197,17 +200,23 @@ function EntityEditor({ e }: { e: Entity }) {
       </label>
       {social && (
         <label className="lf">
-          <span>Wants</span>
+          <span>
+            <Term id="want">Wants</Term>
+          </span>
           <input className="field" value={e.wants} placeholder="What they are after" onChange={(ev) => patch({ wants: ev.target.value })} />
         </label>
       )}
       <label className="lf">
-        <span>Secret · what the party does not know</span>
+        <span>
+          <Term id="secret">Secret</Term> · what the party does not know
+        </span>
         <textarea className="field" rows={2} value={e.secret} onChange={(ev) => patch({ secret: ev.target.value })} />
       </label>
       {social && (
         <label className="lf">
-          <span>Toward the party</span>
+          <span>
+            <Term id="stance">Toward the party</Term>
+          </span>
           <select className="field" value={e.stance} onChange={(ev) => patch({ stance: ev.target.value as Entity['stance'] })}>
             {STANCES.map((s) => (
               <option key={s} value={s}>
@@ -266,7 +275,7 @@ export function CastPanel() {
   return (
     <section className="panel">
       <h2>
-        People &amp; places
+        <Term id="npc">People &amp; places</Term>
         {c.entities.length > 0 && <span className="count">{c.entities.length}</span>}
       </h2>
       {!c.entities.length && (

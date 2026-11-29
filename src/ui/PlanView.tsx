@@ -7,6 +7,7 @@ import { simulate, type SimSummary } from '../engine/sim';
 import { CLASS_IDS, type ClassId, type MonsterDef, type PartyCondition, type PcSpec } from '../engine/types';
 import { AREA_SHARE, useStore, type Formation } from '../store';
 import { StatBlock } from './StatBlock';
+import { Term } from './Term';
 import { Verdict } from './Verdict';
 
 const CONDITION_HINT: Record<PartyCondition, string> = {
@@ -115,7 +116,7 @@ function PartyPanel() {
   return (
     <section className="panel">
       <h2>
-        The party
+        <Term id="party">The party</Term>
         <label className="row" style={{ textTransform: 'none', letterSpacing: 0, fontWeight: 400 }}>
           Everyone to level
           <select
@@ -153,7 +154,7 @@ function PartyPanel() {
       </select>
 
       <div className="section-title" style={{ marginTop: 18 }}>
-        Walking in
+        <Term id="walking-in">Walking in</Term>
       </div>
       <div className="seg" role="group" aria-label="Party condition">
         {(['fresh', 'worn', 'spent'] as PartyCondition[]).map((c) => (
@@ -167,7 +168,7 @@ function PartyPanel() {
       </p>
 
       <div className="section-title" style={{ marginTop: 18 }}>
-        Formation
+        <Term id="formation">Formation</Term>
       </div>
       <div className="seg" role="group" aria-label="Party formation">
         {(['bunched', 'loose', 'spread'] as Formation[]).map((f) => (
@@ -213,7 +214,9 @@ function StartDialog({ onClose }: { onClose: () => void }) {
         }}
       >
         <div className="body">
-          <h3>Roll initiative</h3>
+          <h3>
+            <Term id="initiative">Roll initiative</Term>
+          </h3>
           <p className="hint">
             Type what each player rolled, or leave it blank and Augury rolls for them. Monsters are rolled for you.
             {running ? ' This replaces the fight already on the table.' : ''}
@@ -267,7 +270,7 @@ function EncounterPanel({ ready, xpLine }: { ready: boolean; xpLine: string }) {
   return (
     <section className="panel">
       <h2>
-        The encounter
+        <Term id="encounter">The encounter</Term>
         {groups.length > 0 && (
           <button className="btn small ghost" onClick={clearEncounter}>
             Clear
@@ -313,7 +316,7 @@ function EncounterPanel({ ready, xpLine }: { ready: boolean; xpLine: string }) {
         <label className="check">
           <input type="checkbox" checked={ruthless} onChange={(e) => setRuthless(e.target.checked)} />
           <span>
-            Ruthless monsters
+            <Term id="ruthless">Ruthless monsters</Term>
             <span className="hint"> · they finish off anyone who goes down</span>
           </span>
         </label>
@@ -432,12 +435,14 @@ export function PlanView() {
       <PartyPanel />
       <EncounterPanel ready={ready} xpLine={xpLine} />
       <section className="panel verdict" aria-live="polite">
-        <h2>The omens</h2>
+        <h2>
+          <Term id="simulator">How this fight tends to go</Term>
+        </h2>
         {summary && ready ? (
           <Verdict summary={summary} book={book} party={pcs} blind={blind} onReroll={reroll} />
         ) : (
           <div className="empty">
-            <h3>{ready ? 'Reading the omens…' : 'Nothing to read yet'}</h3>
+            <h3>{ready ? 'Playing it out…' : 'Nothing to check yet'}</h3>
             {!ready && <p>Add at least one character and one monster, and Augury will play the fight out a few thousand times.</p>}
           </div>
         )}

@@ -2,7 +2,8 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { useStory } from '../store';
 import { uid } from '../text';
-import { campaignBrief, INSTRUCTIONS, notesBlock } from './brief';
+import { useLearn } from '../../learn/store';
+import { campaignBrief, instructionsFor, notesBlock } from './brief';
 import { askClaude, DEFAULT_MODEL, MODELS, PartnerError, type ModelId, type Usage } from './client';
 
 /**
@@ -104,7 +105,7 @@ export const usePartner = create<PartnerState>()((set, get) => {
         const reply = await askClaude({
           apiKey,
           model,
-          system: [INSTRUCTIONS, notesBlock(brief)],
+          system: [instructionsFor(useLearn.getState().explain), notesBlock(brief)],
           messages: [
             ...earlier.flatMap((e) => [
               { role: 'user' as const, text: e.question },

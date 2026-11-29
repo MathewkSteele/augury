@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useStore } from './store';
 import { CommandBar } from './ui/CommandBar';
 import { ErrorBoundary } from './ui/ErrorBoundary';
+import { LearnView } from './ui/LearnView';
 import { PlanView } from './ui/PlanView';
 import { PlayerView } from './ui/PlayerView';
 import { StoryView } from './ui/StoryView';
@@ -56,20 +57,23 @@ export default function App() {
           Augury
         </div>
         <nav className="tabs" role="tablist">
+          <button className="tab" role="tab" aria-selected={tab === 'learn'} onClick={() => setTab('learn')}>
+            Learn
+          </button>
           <button className="tab" role="tab" aria-selected={tab === 'story'} onClick={() => setTab('story')}>
-            Tell the story
+            Story
           </button>
           <button className="tab" role="tab" aria-selected={tab === 'plan'} onClick={() => setTab('plan')}>
-            Read the omens
+            Plan a fight
           </button>
           <button className="tab" role="tab" aria-selected={tab === 'table'} onClick={() => setTab('table')}>
-            Run the table
+            Run a fight
             {fighting && <span className="dot" title="A fight is in progress" />}
           </button>
         </nav>
         <div className="top-actions">
           <button className="btn" onClick={() => setCmd(true)}>
-            Note, roll or search <kbd>Ctrl K</kbd>
+            Roll, look up or note <kbd>Ctrl K</kbd>
           </button>
           <button className="btn ghost" onClick={openPlayerScreen} title="A spoiler-free initiative board for a second screen">
             Player screen
@@ -78,7 +82,15 @@ export default function App() {
       </header>
 
       <ErrorBoundary resetKey={tab}>
-        {tab === 'story' ? <StoryView /> : tab === 'plan' ? <PlanView /> : <TableView onCommand={() => setCmd(true)} />}
+        {tab === 'learn' ? (
+          <LearnView onCommand={() => setCmd(true)} />
+        ) : tab === 'story' ? (
+          <StoryView />
+        ) : tab === 'plan' ? (
+          <PlanView />
+        ) : (
+          <TableView onCommand={() => setCmd(true)} />
+        )}
       </ErrorBoundary>
 
       <footer className="legal">
