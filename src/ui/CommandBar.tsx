@@ -56,6 +56,7 @@ export function CommandBar({ onClose }: { onClose: () => void }) {
   const [idx, setIdx] = useState(0);
   const [result, setResult] = useState<{ total: number; label: string; detail: string } | null>(null);
   const [said, setSaid] = useState('');
+  const [rolls, setRolls] = useState(0);
   const input = useRef<HTMLInputElement>(null);
   const tab = useStore((s) => s.tab);
   const fighting = useStore((s) => !!s.combat);
@@ -98,6 +99,7 @@ export function CommandBar({ onClose }: { onClose: () => void }) {
           const detail = describeRoll(r);
           setSaid('');
           setResult({ total: r.total, label: dice.label, detail });
+          setRolls((n) => n + 1);
           s().pushLog([{ id: newLogId(), kind: 'roll', text: dice.label, total: r.total, detail, applied: [] }]);
           input.current?.select();
           return true;
@@ -197,7 +199,10 @@ export function CommandBar({ onClose }: { onClose: () => void }) {
         )}
         {result && (
           <div className="cmd-result" aria-live="polite">
-            <span className="big">{result.total}</span>
+            {/* Keyed by the roll count, so the die tumbles in again on every roll. */}
+            <span key={rolls} className="big">
+              {result.total}
+            </span>
             <span className="detail">
               {result.label} → {result.detail}
             </span>

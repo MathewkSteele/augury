@@ -1,26 +1,44 @@
+/*
+ * The look: a gilded book on a dark table. Midnight surfaces, gold hairlines and corner
+ * brackets, inscription capitals for titles, a book face for anything meant to be read.
+ * This file holds the colours, the type and the layout. gilding.css, loaded after it,
+ * draws the rest.
+ */
 :root {
   color-scheme: dark;
-  --page: #0d0d0d;
-  --surface: #1a1a19;
-  --surface-2: #222220;
-  --raised: #2a2a27;
-  --line: #2c2c2a;
-  --line-strong: #383835;
-  --ink: #f0efec;
-  --ink-2: #c3c2b7;
-  --muted: #898781;
-  --accent: #9085e9;
-  --accent-ink: #0d0d0d;
-  --accent-wash: rgba(144, 133, 233, 0.14);
+  --page: #09080d;
+  --surface: #14121b;
+  --surface-2: #1c1926;
+  --raised: #272233;
+  --inset: rgba(6, 5, 10, 0.72);
+  --line: rgba(217, 178, 95, 0.14);
+  --line-strong: rgba(217, 178, 95, 0.32);
+  --ink: #f3ebda;
+  --ink-2: #d2c7b0;
+  --muted: #a1957f;
+  --gold: #d9b25f;
+  --gold-bright: #f6dfa0;
+  --gold-deep: #8c6a2b;
+  --accent: #d9b25f;
+  --accent-ink: #1b1306;
+  --accent-wash: rgba(217, 178, 95, 0.13);
+  /* links, names, and anything the story partner touches */
+  --arcane: #b3a2ff;
+  --arcane-wash: rgba(160, 140, 255, 0.13);
+  --ember: #f08a4b;
+  --parchment: #ecdfc0;
+  --parchment-ink: #2a1f12;
   --series-1: #3987e5;
   --series-2: #d95926;
   --good: #0ca30c;
   --warning: #fab219;
   --serious: #ec835a;
   --critical: #d03b3b;
-  --font: 'Segoe UI', system-ui, -apple-system, sans-serif;
-  --display: 'Palatino Linotype', 'Book Antiqua', Palatino, Georgia, serif;
-  --radius: 10px;
+  --font: 'Alegreya Sans', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --display: 'Cinzel', 'Palatino Linotype', 'Book Antiqua', Palatino, Georgia, serif;
+  --brand: 'Cinzel Decorative', 'Cinzel', 'Palatino Linotype', serif;
+  --book: 'Alegreya', Georgia, 'Times New Roman', serif;
+  --radius: 5px;
 }
 
 * {
@@ -37,7 +55,9 @@ body {
   margin: 0;
   background: var(--page);
   color: var(--ink);
-  font: 14px/1.45 var(--font);
+  font: 16px/1.45 var(--font);
+  /* Full-height numerals everywhere: these faces default to old-style figures, which read badly in stats. */
+  font-feature-settings: 'lnum' 1, 'kern' 1;
   -webkit-font-smoothing: antialiased;
 }
 

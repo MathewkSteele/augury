@@ -108,7 +108,7 @@ function BlockView({ b, onCommand }: { b: Block; onCommand: () => void }) {
   if ('say' in b) {
     return (
       <div className="say">
-        <div className="say-label">{b.label ?? 'Words you can use'}</div>
+        <div className="say-label">{b.label ?? 'Things you might say'}</div>
         {b.say.map((x, i) => (
           <p key={i}>{x}</p>
         ))}
@@ -230,7 +230,7 @@ function GlossaryPage() {
     <article className="panel lesson">
       <div className="lesson-kicker">{GLOSSARY.length} words</div>
       <h2 className="lesson-title">Every word, in plain language</h2>
-      <p className="gist">The game’s vocabulary and Augury’s own. You can also press Ctrl+K anywhere and type a word.</p>
+      <p className="gist">All the game’s jargon, and Augury’s own words too. You can also press Ctrl+K anywhere and type one.</p>
       <input className="field" placeholder="Search the words" aria-label="Search the words" value={q} onChange={(e) => setQ(e.target.value)} />
       {shown.length === 0 && <p className="hint">No word matches that.</p>}
       <dl className="words">

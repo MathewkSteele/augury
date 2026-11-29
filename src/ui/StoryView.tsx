@@ -19,6 +19,7 @@ import { useStory } from '../story/store';
 import { complete, completionAt, link, plain, segments, toRaw } from '../story/text';
 import { KIND_LABEL, OPEN_KINDS, POINT_KINDS, type Campaign, type Point, type PointKind } from '../story/types';
 import { NextPanel, RecapPanel } from './StoryNext';
+import { KindIcon, Quill } from './icons';
 import { PartnerPanel } from './StoryPartner';
 import { Term } from './Term';
 import { CastPanel, ThreadsPanel } from './StoryRail';
@@ -66,6 +67,9 @@ function Capture() {
   return (
     <div className="capture">
       <div className="capture-box">
+        <span className="quill" aria-hidden>
+          <Quill />
+        </span>
         <input
           ref={input}
           className="capture-input"
@@ -102,6 +106,9 @@ function Capture() {
             if (e.key === 'Enter') submit();
           }}
         />
+        <button className="btn small primary capture-add" disabled={!raw.trim()} onClick={submit}>
+          Add <kbd>Enter</kbd>
+        </button>
         {comp && (
           <div className="complete" role="listbox" aria-label={comp.sigil === '@' ? 'People and places' : 'Threads'}>
             {comp.options.map((name, i) => (
@@ -127,12 +134,10 @@ function Capture() {
       <div className="kinds" role="group" aria-label="Kind of point">
         {POINT_KINDS.map((k) => (
           <button key={k.id} className={`chip${read.kind === k.id ? ' on' : ''}`} aria-pressed={read.kind === k.id} title={k.hint} onClick={() => setKind(k.id)}>
+            <KindIcon kind={k.id} />
             {k.label}
           </button>
         ))}
-        <button className="btn small primary" style={{ marginLeft: 'auto' }} disabled={!raw.trim()} onClick={submit}>
-          Add <kbd>Enter</kbd>
-        </button>
       </div>
       <p className="hint capture-hint" aria-live="polite">
         {added.length ? (
@@ -211,8 +216,11 @@ function PointRow({ p, c }: { p: Point; c: Campaign }) {
   return (
     <li className={`pt k-${p.kind}${p.settled ? ' settled' : ''}`}>
       <div className="pt-kind">
-        {p.kind !== 'beat' && <span>{KIND_LABEL[p.kind]}</span>}
-        {obligation && <span className={p.settled ? 'pt-done' : 'pt-open'}>{p.settled ? 'settled' : 'open'}</span>}
+        <KindIcon kind={p.kind} />
+        <div>
+          {p.kind !== 'beat' && <span>{KIND_LABEL[p.kind]}</span>}
+          {obligation && <span className={p.settled ? 'pt-done' : 'pt-open'}>{p.settled ? 'settled' : 'open'}</span>}
+        </div>
       </div>
       <div className="pt-text">
         <PointText p={p} c={c} />
@@ -278,7 +286,7 @@ function CampaignMenu({ say }: { say: (text: string) => void }) {
   const load = async (f: File) => {
     try {
       const next = readCampaign(JSON.parse(await f.text()));
-      if (!next) return say('That file is not an Augury campaign backup.');
+      if (!next) return say('That file isn’t an Augury campaign backup.');
       const ok =
         isEmpty(c) ||
         window.confirm(`Replace “${c.name}” with “${next.name}” (${next.points.length} points)? You can undo this straight afterwards.`);
@@ -450,10 +458,10 @@ export function StoryView() {
 
         {isEmpty(c) ? (
           <div className="empty">
-            <h3>The story starts here</h3>
+            <h3>Nothing written yet</h3>
             <p>
-              Type what happens as it happens, one line at a time. Augury keeps the threads, the people and the promises, and tells
-              you what is overdue before the next session.
+              Type what happens as it happens, a line at a time. Augury keeps track of who’s who and what’s still unresolved, and
+              reminds you before the next session.
             </p>
             <button className="btn" style={{ marginTop: 14 }} onClick={() => update(() => exampleCampaign(), 'Loaded the example')}>
               Look at an example campaign
@@ -523,8 +531,8 @@ export function StoryView() {
         )}
 
         <p className="hint saved">
-          Saved in this browser only. Clearing the browser's site data erases it, so save a backup file from the Campaign menu now and
-          then. Nothing leaves this computer unless you ask the story partner something.
+          This is saved in your browser and nowhere else, so clearing the browser’s data would wipe it. Save a backup from the Campaign
+          menu now and then. Nothing leaves this computer unless you ask the story partner a question.
         </p>
       </section>
 

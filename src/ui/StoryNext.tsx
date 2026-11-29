@@ -24,7 +24,7 @@ function PromptCard({ p }: { p: Prompt }) {
         )}
         {p.act === 'settle' && ref && (
           <button className="btn small" onClick={() => update((c) => patchPoint(c, ref.id, { settled: true }), 'Marked as dealt with')}>
-            {p.tag === 'Choice' ? 'It paid off' : 'It is settled'}
+            {p.tag === 'Choice' ? 'It paid off' : 'It’s settled'}
           </button>
         )}
         {ref && ref.type !== 'point' && (
@@ -53,11 +53,11 @@ export function NextPanel() {
       </h2>
       {empty && (
         <p className="hint">
-          Once you have written some points, this lists what you set up and have not paid off yet: clocks about to strike, loose
-          ends, choices without consequences, threads and people gone quiet.
+          Once you’ve written a few points, this fills up with things you set up and haven’t dealt with yet, like a clock that’s
+          nearly full, a promise the party made, or someone nobody’s seen for a while.
         </p>
       )}
-      {!empty && prompts.length === 0 && <p className="hint">Nothing is overdue. Every loose end is tied and nothing has gone quiet.</p>}
+      {!empty && prompts.length === 0 && <p className="hint">Nothing’s overdue right now.</p>}
       <ul className="prompts">
         {shown.map((p) => (
           <PromptCard key={p.id} p={p} />
@@ -91,20 +91,20 @@ export function NextPanel() {
           )}
         </div>
         <p className="hint" style={{ marginTop: 8 }}>
-          Drawn at random from your own cast and threads. It shuffles what you wrote; it does not write the story for you.
+          Picked at random from your own people and threads. It only shuffles what you’ve already written.
         </p>
       </div>
 
       <details className="fold">
         <summary>How this list is worked out</summary>
         <ul className="notes">
-          <li>A clock that is full, or one tick from full, comes first.</li>
+          <li>A clock that’s full, or one tick away from full, comes first.</li>
           <li>Then every open loose end and every open choice, oldest first.</li>
           <li>
             Then open threads, and people or factions with a “wants”, that no point has mentioned for {QUIET_AFTER} sessions or more.
           </li>
           <li>Then secrets that no clue points at yet, and names with no description.</li>
-          <li>It reads only what you typed. It cannot tell what matters most to your table, and it knows nothing you did not write down.</li>
+          <li>It only reads what you typed, so it has no idea what matters most at your table.</li>
         </ul>
       </details>
     </section>

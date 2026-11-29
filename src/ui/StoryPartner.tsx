@@ -45,8 +45,8 @@ function Settings() {
           <div>
             <h3>Story partner</h3>
             <p className="hint">
-              Claude reads your campaign notes and answers from them: what could happen next, how to play a character, a recap in
-              prose. It runs on your own Anthropic API key.
+              Claude reads your campaign notes before it answers, so you can ask it what might happen next, how to play someone, or
+              for a recap. It runs on your own Anthropic API key.
             </p>
           </div>
           <label className="lf">
@@ -67,12 +67,12 @@ function Settings() {
           </label>
           <p className="hint">
             {apiKey ? <>A key ending in …{apiKey.slice(-4)} is saved in this browser. </> : null}
-            You make a key at{' '}
+            Get a key at{' '}
             <a href={KEYS_URL} target="_blank" rel="noreferrer">
               platform.claude.com/settings/keys
             </a>
-            . That is Anthropic's developer console. It has its own billing, separate from a Claude subscription, and needs credit on
-            it before a key will work.
+            . That’s Anthropic’s developer site. It’s billed separately from a Claude subscription, and you’ll need to add some credit
+            there before the key works.
           </p>
           <label className="lf">
             <span>Model</span>
@@ -85,24 +85,24 @@ function Settings() {
             </select>
           </label>
           <p className="hint">
-            {modelInfo(model).note} Prices are Anthropic's list prices as of {PRICES_AS_OF} and may have changed since.
+            {modelInfo(model).note} Those are Anthropic’s list prices from {PRICES_AS_OF}, so check they haven’t changed.
           </p>
           <ul className="notes">
             <li>
-              <b>What is sent.</b> Each time you ask, your campaign notes (threads, people, secrets, points, ideas) and the
-              conversation in the panel go to Anthropic. Nothing is sent at any other time.
+              Every time you ask something, your campaign notes go to Anthropic, secrets and all, along with the conversation in the
+              panel. Nothing’s sent at any other time.
             </li>
             <li>
-              <b>What it costs.</b> Every ask is billed to your key. The panel shows the tokens used and an estimate after each
-              answer; Anthropic's console has the real figure.
+              Each question is billed to your key. You’ll see the tokens used and a rough cost after every answer, and Anthropic’s
+              site has the exact figure.
             </li>
             <li>
-              <b>Where the key is kept.</b> In this browser's storage on this computer, not encrypted, so you do not paste it every
-              time. It is left out of backup files and exports. Anyone who can use this browser profile could read it.
+              The key’s saved in this browser so you don’t have to paste it again. It isn’t encrypted and it’s left out of backup
+              files. Anyone who can use this browser could read it.
             </li>
             <li>
-              <b>If Claude declines.</b> On every model but Haiku, Anthropic may answer with its recommended fallback model
-              instead. The panel says when that happened.
+              If Claude declines to answer something, Anthropic may pass the question to another of its models, and the panel will
+              tell you when that’s happened. That doesn’t apply to Haiku.
             </li>
           </ul>
         </div>
@@ -191,7 +191,7 @@ function ExchangeCard({ x }: { x: Exchange }) {
                 <button
                   className="btn small"
                   disabled={kept.includes(i)}
-                  title="Save this line as an idea. It is not part of the story until you say it happened."
+                  title="Saves this line as an idea. It isn’t part of the story until you say it happened."
                   onClick={() => {
                     addPoint(l.raw, 'idea');
                     setKept([...kept, i]);
@@ -275,12 +275,12 @@ export function PartnerPanel() {
       {!hasKey ? (
         <div>
           <p className="partner-pitch">
-            Ask Claude what could happen next. It reads your notes and answers from them: developments that grow out of your open
-            threads, how to play a character, a recap in prose.
+            Ask Claude about your campaign. It reads your notes first, so it can suggest what might happen next, help you play a
+            character, or write a recap for you.
           </p>
           <p className="hint" style={{ margin: '8px 0 10px' }}>
-            It runs on your own Anthropic API key, and each ask is billed to it: cents, not dollars, and the panel shows what each answer
-            cost. Nothing is sent until you ask.
+            It needs your own Anthropic API key, and each question costs a few cents on that account. The panel shows what each answer
+            cost. Nothing’s sent until you ask.
           </p>
           <button className="btn primary" onClick={() => openSettings(true)}>
             Set it up with your key
@@ -335,8 +335,8 @@ export function PartnerPanel() {
 
       {hasKey && (
         <p className="hint" style={{ marginTop: 12 }}>
-          Each ask sends your campaign notes, secrets included, to Anthropic and is billed to your key. Answers come from{' '}
-          {modelInfo(model).label}; they are suggestions, and nothing enters the story unless you keep it.
+          Each question sends your campaign notes to Anthropic, secrets included, and is billed to your key. Answers come from{' '}
+          {modelInfo(model).label}. They’re only suggestions, and nothing goes into your story unless you keep it.
         </p>
       )}
 

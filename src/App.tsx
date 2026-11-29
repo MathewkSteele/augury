@@ -7,16 +7,8 @@ import { PlanView } from './ui/PlanView';
 import { PlayerView } from './ui/PlayerView';
 import { StoryView } from './ui/StoryView';
 import { TableView } from './ui/TableView';
+import { ArcaneCircle, Sigil, TabIcon } from './ui/icons';
 import { openPlayerScreen } from './ui/windows';
-
-function Sigil() {
-  return (
-    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden>
-      <path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z" strokeLinejoin="round" />
-      <circle cx="12" cy="12" r="2.7" fill="currentColor" stroke="none" />
-    </svg>
-  );
-}
 
 export default function App() {
   const [hash, setHash] = useState(location.hash);
@@ -51,22 +43,29 @@ export default function App() {
 
   return (
     <div className="app">
+      <div className="backdrop" aria-hidden>
+        <ArcaneCircle />
+      </div>
       <header className="top">
         <div className="brand">
           <Sigil />
-          Augury
+          <span className="word">Augury</span>
         </div>
         <nav className="tabs" role="tablist">
           <button className="tab" role="tab" aria-selected={tab === 'learn'} onClick={() => setTab('learn')}>
+            <TabIcon tab="learn" />
             Learn
           </button>
           <button className="tab" role="tab" aria-selected={tab === 'story'} onClick={() => setTab('story')}>
+            <TabIcon tab="story" />
             Story
           </button>
           <button className="tab" role="tab" aria-selected={tab === 'plan'} onClick={() => setTab('plan')}>
+            <TabIcon tab="plan" />
             Plan a fight
           </button>
           <button className="tab" role="tab" aria-selected={tab === 'table'} onClick={() => setTab('table')}>
+            <TabIcon tab="table" />
             Run a fight
             {fighting && <span className="dot" title="A fight is in progress" />}
           </button>

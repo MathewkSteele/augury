@@ -24,7 +24,7 @@ export const GLOSSARY: Term[] = [
     term: 'Dungeon Master (DM)',
     also: ['game master', 'gm', 'dm'],
     short: 'The person who runs the game: describes the world, plays everyone the players meet, and decides what happens.',
-    more: 'That is you. You are not the players’ opponent. You are the world, and the referee.',
+    more: 'That’s you. You run the world and referee the rules, and you’re on the players’ side while you do it.',
     lesson: 'what-is-dnd',
   },
   {
@@ -78,7 +78,7 @@ export const GLOSSARY: Term[] = [
     id: 'proficiency',
     term: 'Proficiency bonus',
     also: ['proficient', 'prof'],
-    short: 'An extra bonus added to things a character is trained in. It is +2 at level 1 and grows to +6 by level 17.',
+    short: 'An extra bonus added to things a character is trained in. It’s +2 at level 1 and grows to +6 by level 17.',
     lesson: 'characters',
   },
   {
@@ -115,7 +115,7 @@ export const GLOSSARY: Term[] = [
     term: 'Advantage',
     also: ['adv'],
     short: 'Roll two d20s and keep the higher. You hand it out when circumstances help.',
-    more: 'It is the DM’s all-purpose reward: “that’s clever, roll with advantage.”',
+    more: 'DMs hand it out all the time as a reward for a good idea.',
     lesson: 'the-one-roll',
   },
   {
@@ -150,7 +150,7 @@ export const GLOSSARY: Term[] = [
     term: 'Experience points (XP)',
     also: ['xp', 'experience', 'milestone'],
     short: 'Points earned for overcoming challenges; enough of them and a character gains a level.',
-    more: 'Many tables skip the counting and simply level everyone up when the story reaches a milestone. For a first campaign that is the easier way.',
+    more: 'Many tables skip the counting and simply level everyone up when the story reaches a milestone. For a first campaign that’s the easier way.',
   },
   {
     id: 'hp',
@@ -163,7 +163,7 @@ export const GLOSSARY: Term[] = [
     id: 'temp-hp',
     term: 'Temporary hit points',
     also: ['temp hp'],
-    short: 'A buffer on top of normal hit points. It is lost first and cannot be healed back.',
+    short: 'A buffer on top of normal hit points. It’s lost first and can’t be healed back.',
   },
   {
     id: 'ac',
@@ -184,7 +184,7 @@ export const GLOSSARY: Term[] = [
     term: 'Challenge rating (CR)',
     also: ['cr', 'challenge'],
     short: 'A rough measure of how dangerous a monster is. A CR 1 monster is meant to be a fair fight for four level 1 characters.',
-    more: 'It is a rough guide at best, because the number of enemies matters as much as how strong each one is. That is what the fight planner is for.',
+    more: 'It’s only a rough guide, because how many enemies there are matters as much as how strong each one is. The Plan a fight screen gives you a better answer.',
     lesson: 'fair-fights',
   },
   {
@@ -195,14 +195,14 @@ export const GLOSSARY: Term[] = [
   {
     id: 'recharge',
     term: 'Recharge',
-    short: 'A powerful ability marked “Recharge 5–6” can be used once; then, at the start of each of the monster’s turns, roll a d6, and on a 5 or 6 it is ready again.',
+    short: 'A powerful ability marked “Recharge 5–6” can be used once; then, at the start of each of the monster’s turns, roll a d6, and on a 5 or 6 it’s ready again.',
     more: 'Augury makes this roll for you on the fight screen.',
   },
   {
     id: 'legendary',
     term: 'Legendary actions',
     also: ['legendary resistance'],
-    short: 'Extra moves a boss monster takes at the end of other creatures’ turns, so that it is not overwhelmed by numbers.',
+    short: 'Extra moves a boss monster takes at the end of other creatures’ turns, so that it’s not overwhelmed by numbers.',
     more: 'Legendary resistance is a boss’s limited ability to turn a failed saving throw into a success.',
   },
   {
@@ -290,7 +290,7 @@ export const GLOSSARY: Term[] = [
     term: 'Condition',
     also: ['prone', 'poisoned', 'stunned', 'frightened', 'grappled', 'restrained', 'blinded', 'charmed', 'paralyzed', 'unconscious'],
     short: 'A lasting state with fixed effects, such as prone, poisoned or frightened.',
-    more: 'You do not need to memorise them. Press Ctrl+K and type the name of one to read what it does.',
+    more: 'You don’t need to memorise them. Press Ctrl+K and type the name of one to read what it does.',
     lesson: 'running-monsters',
   },
   {
@@ -305,7 +305,7 @@ export const GLOSSARY: Term[] = [
     id: 'concentration',
     term: 'Concentration',
     short: 'Some spells last only while the caster concentrates. A caster can hold one at a time, and taking damage can break it.',
-    more: 'On taking damage the caster makes a Constitution saving throw against DC 10, or half the damage if that is higher.',
+    more: 'On taking damage the caster makes a Constitution saving throw against DC 10, or half the damage if that’s higher.',
   },
   {
     id: 'spell-slot',
@@ -324,7 +324,7 @@ export const GLOSSARY: Term[] = [
     id: 'surprise',
     term: 'Surprise',
     also: ['ambush'],
-    short: 'Creatures that did not notice the danger when a fight starts cannot move or act on their first turn.',
+    short: 'Creatures that didn’t notice the danger when a fight starts can’t move or act on their first turn.',
   },
   {
     id: 'passive-perception',
@@ -336,14 +336,14 @@ export const GLOSSARY: Term[] = [
     id: 'tpk',
     term: 'Total party kill (TPK)',
     also: ['tpk', 'wipe'],
-    short: 'Every character dead in one fight. It ends most campaigns, so it is the outcome to plan against.',
+    short: 'Every character dead in one fight. It usually ends a campaign unless you find a way round it.',
     lesson: 'fair-fights',
   },
   {
     id: 'theatre',
     term: 'Theatre of the mind',
     also: ['theater of the mind', 'battle map', 'miniatures'],
-    short: 'Running a fight by description alone, with no map or miniatures. It is how most first games are played.',
+    short: 'Running a fight by description alone, with no map or miniatures. It’s how most first games are played.',
   },
 
   // ---------- the craft ----------
@@ -364,32 +364,32 @@ export const GLOSSARY: Term[] = [
     id: 'railroad',
     term: 'Railroading',
     also: ['railroad'],
-    short: 'Forcing the story down one track whatever the players choose. It is the surest way to make their choices feel pointless.',
+    short: 'Forcing the story down one track whatever the players choose. Players can tell, and they hate it.',
     lesson: 'what-to-prepare',
   },
   {
     id: 'ruling',
     term: 'Ruling',
-    short: 'A decision you make on the spot when you do not know the rule, or there is none. Make it quickly and fairly, and look the rule up after the game.',
+    short: 'A decision you make on the spot when you don’t know the rule, or there is none. Make it quickly and fairly, and look the rule up after the game.',
     lesson: 'rulings',
   },
   {
     id: 'spotlight',
     term: 'Spotlight',
-    short: 'Whose moment it is. Sharing it fairly among the players is one of your main jobs.',
+    short: 'Whose turn it is to be the centre of attention. Part of your job is sharing it round.',
     lesson: 'spotlight',
   },
   {
     id: 'metagaming',
     term: 'Metagaming',
-    short: 'Acting on something the player knows and their character could not, such as a monster’s weakness read in a book.',
+    short: 'Acting on something the player knows and their character couldn’t, such as a monster’s weakness read in a book.',
   },
   { id: 'homebrew', term: 'Homebrew', short: 'Anything you make up yourself: a monster, a town, a rule.' },
   {
     id: 'lines-and-veils',
     term: 'Lines and veils',
     also: ['safety tools', 'limits'],
-    short: 'A line is something the table agrees will not appear in the game at all. A veil is something that can happen but is not described.',
+    short: 'A line is something the table agrees won’t appear in the game at all. A veil is something that can happen but isn’t described.',
     lesson: 'session-zero',
   },
 
@@ -419,14 +419,14 @@ export const GLOSSARY: Term[] = [
     id: 'meanwhile',
     term: 'Meanwhile',
     also: ['off screen', 'offscreen'],
-    short: 'Something that happened where the players could not see it. It is left out of the recap you read to them.',
+    short: 'Something that happened where the players couldn’t see it. It’s left out of the recap you read to them.',
     lesson: 'threads-and-clocks',
   },
   {
     id: 'idea',
     term: 'Idea',
-    short: 'Something that might happen. It is not part of the story until you press “It happened”.',
-    more: 'Ideas are where your preparation lives: write the scenes you expect as ideas, and promote each one when the players reach it.',
+    short: 'Something that might happen. It’s not part of the story until you press “It happened”.',
+    more: 'It’s a good place for your preparation. Write the scenes you expect as ideas, and press “It happened” on each one when the players get there.',
     lesson: 'what-to-prepare',
   },
   {
@@ -441,21 +441,21 @@ export const GLOSSARY: Term[] = [
     term: 'Countdown clock',
     also: ['clock', 'countdown'],
     short: 'A row of segments on a thread. Fill one each time the danger advances; when the last is filled, the thing happens.',
-    more: 'It makes the world move whether or not the players are watching, which is what makes a world feel alive.',
+    more: 'It’s a way of making things happen in the world even when the players aren’t looking.',
     lesson: 'threads-and-clocks',
   },
   {
     id: 'want',
     term: 'Want',
     also: ['wants', 'motive', 'motivation'],
-    short: 'What a character is after. It is the single most useful fact about anyone in your world, because it tells you what they do next.',
+    short: 'What a character is after. Once you know that, you can usually work out what they’d do next.',
     lesson: 'people-who-want-things',
   },
   {
     id: 'secret',
     term: 'Secret',
     also: ['truth'],
-    short: 'Something true that the party does not know yet. Secrets are only fun once the players have a way to find them.',
+    short: 'Something true that the party doesn’t know yet. Make sure there’s some way for them to find it out.',
     lesson: 'clues-and-secrets',
   },
   {
@@ -468,14 +468,14 @@ export const GLOSSARY: Term[] = [
   {
     id: 'what-next',
     term: 'What next',
-    short: 'Augury’s list of things you set up and have not paid off yet: clocks about to strike, open loose ends, people and threads gone quiet.',
-    more: 'It reads only what you wrote down, by fixed rules. It is a reminder list, not a plot.',
+    short: 'Augury’s list of things you set up and haven’t dealt with yet, like a clock that’s nearly full, an open loose end, or someone nobody’s seen for a while.',
+    more: 'It only goes off what you wrote down, using fixed rules. Think of it as a list of reminders.',
     lesson: 'after-the-session',
   },
   {
     id: 'twist',
     term: 'Twist',
-    short: 'A complication made by shuffling your own cast and threads at random. Useful when you are stuck.',
+    short: 'A complication made by shuffling your own cast and threads at random. Useful when you’re stuck.',
     lesson: 'say-yes',
   },
   {
@@ -505,7 +505,7 @@ export const GLOSSARY: Term[] = [
     also: ['trivial', 'easy', 'medium', 'hard', 'deadly', 'lethal', 'slaughter', 'weal', 'woe'],
     short: 'The simulator’s one-word summary of a fight, from Trivial to Slaughter. For a first session aim for Easy or Medium.',
     more:
-      'Trivial and Easy: nobody is in danger. Medium: a fair fight, and someone may drop to 0. Hard: someone probably drops, and a death is possible. Deadly: a character dies in roughly one fight in seven or more. Lethal and Slaughter: the whole party is often wiped out. “Weal” means it favours the party, “Woe” that it does not.',
+      'Trivial and Easy: nobody is in danger. Medium: a fair fight, and someone may drop to 0. Hard: someone probably drops, and a death is possible. Deadly: a character dies in roughly one fight in seven or more. Lethal and Slaughter: the whole party is often wiped out. “Weal” means it favours the party, “Woe” that it doesn’t.',
     lesson: 'fair-fights',
   },
   {
@@ -513,7 +513,7 @@ export const GLOSSARY: Term[] = [
     term: 'By the book',
     also: ['xp budget', 'adjusted xp'],
     short: 'The official way to rate a fight: add up the monsters’ experience points and compare the total with a table for the party’s level.',
-    more: 'It is quick and often wrong, mostly because it guesses at how much the number of enemies matters. Augury shows it beside the simulator’s verdict so you can see when they disagree.',
+    more: 'It’s quick, and it’s often wrong, mostly because it guesses at how much the number of enemies matters. Augury shows it next to the simulator’s verdict so you can see when the two disagree.',
     lesson: 'fair-fights',
   },
   {
@@ -532,7 +532,7 @@ export const GLOSSARY: Term[] = [
   {
     id: 'ruthless',
     term: 'Ruthless monsters',
-    short: 'Whether monsters keep attacking a character who is already down. Most do not; turning this on makes any fight far deadlier.',
+    short: 'Whether monsters keep attacking a character who is already down. Most don’t; turning this on makes any fight far deadlier.',
     lesson: 'running-monsters',
   },
 ];

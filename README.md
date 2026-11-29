@@ -199,7 +199,8 @@ The big ones:
 | `vendor/5e-database/` | The source data, as downloaded. |
 | `scripts/import-srd.mjs` | Runs the importer. |
 | `src/data/kits.ts` | The twelve classes as level-scaled stat blocks. |
-| `src/ui/` | React screens. |
+| `src/ui/` | React screens. `icons.tsx` holds the line drawings. |
+| `src/styles.css`, `src/gilding.css` | Layout, colours and type in the first; the fantasy look (frames, gilding, parchment) in the second, loaded after it. |
 | `src/store.ts` | Party, encounter and fight state, saved to `localStorage` (`augury`). |
 | `src/story/store.ts` | The campaign, saved separately (`augury-story`). |
 
@@ -222,6 +223,10 @@ available at https://creativecommons.org/licenses/by/4.0/legalcode.
 The monster records in `vendor/5e-database/` are from the 5e-database project
 (https://github.com/5e-bits/5e-database), copyright Adrian Padua and Christopher Ward,
 used under the MIT License. The license text is in `vendor/5e-database/LICENSE.md`.
+
+The typefaces (Cinzel, Cinzel Decorative, Alegreya and Alegreya Sans) are bundled
+from the Fontsource packages under the SIL Open Font License 1.1, so the app
+doesn't fetch fonts from anyone's server.
 
 Augury is an independent tool. It is not affiliated with, endorsed, sponsored
 or approved by Wizards of the Coast.

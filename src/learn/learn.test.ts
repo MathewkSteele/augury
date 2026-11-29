@@ -135,8 +135,22 @@ describe('the course', () => {
     expect(goblins.sim.anyDeath).toBeLessThan(0.03);
 
     const text = lessonText(LESSON_BY_ID.get('fair-fights')!).join(' ');
-    expect(text).toContain('Three bandits.** By the book: Easy. Played out: Easy.');
-    expect(text).toContain('Four goblins.** By the book: Deadly. Played out: Medium.');
+    expect(text).toContain('Three bandits. By the book that’s Easy, and the simulator agrees.');
+    expect(text).toContain('Four goblins. By the book that’s Deadly. The simulator calls it Medium');
+  });
+
+  it('is written the way a person talks', () => {
+    // The owner asked for this (2026-11-28): the first draft read as machine-written. These are the
+    // habits that gave it away. Rules for a quoted example ("Read this out") are the same.
+    const stiff = /\b(do not|does not|did not|cannot|is not|are not|will not|have not|you will)\b|\b(It is|You are|There is|That is) /;
+    for (const l of LESSONS) {
+      for (const text of lessonText(l)) {
+        expect(text, `${l.id}: “${text.slice(0, 60)}”`).not.toMatch(stiff);
+        expect(text, `${l.id}: a dash where a comma or full stop would do`).not.toMatch(/—|–(?!\d)/);
+        expect(text, `${l.id}: a bolded label opening a line`).not.toMatch(/^\*\*[^*]+\.\*\*/);
+      }
+    }
+    for (const t of GLOSSARY) expect(`${t.short} ${t.more ?? ''}`, t.id).not.toMatch(stiff);
   });
 });
 
@@ -189,7 +203,7 @@ describe('the first adventure', () => {
     expect(r.sim.verdict.tier).toBe('Easy');
     expect(r.sim.tpk).toBe(0);
     const text = lessonText(LESSON_BY_ID.get('first-session')!).join(' ');
-    expect(text).toContain('The simulator calls it Easy.');
+    expect(text).toContain('The simulator rates it Easy.');
   });
 });
 

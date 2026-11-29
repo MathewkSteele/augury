@@ -1,9 +1,12 @@
 /**
- * The course: how to run the game, from never having played to running a good table.
+ * The course: how to run the game, starting from never having played.
  *
  * Text may mark a glossary term as [[id]] or [[id|words to show]], and bold as **words**.
- * Rules follow the fifth edition rules in the SRD 5.1 (the 2014 rules). The advice on
- * running a table is common practice among game masters, written fresh for this app.
+ * Rules follow the fifth edition rules in the SRD 5.1 (the 2014 rules).
+ *
+ * On the voice: this is meant to read like someone who runs games talking a friend
+ * through it. Contractions, plain words, no slogans. If a sentence sounds like a poster,
+ * rewrite it.
  */
 
 export type Try =
@@ -31,18 +34,18 @@ export interface Lesson {
   title: string;
   /** reading time */
   minutes: number;
-  /** the one thing to take away */
+  /** what the lesson covers, in a sentence */
   gist: string;
   blocks: Block[];
 }
 
 export const PARTS: { id: string; title: string; about: string }[] = [
-  { id: 'game', title: 'The game', about: 'What D&D is and the handful of rules that run it.' },
-  { id: 'fights', title: 'Fights', about: 'How combat works, and how to keep it fair.' },
-  { id: 'prep', title: 'Preparing', about: 'What to get ready before a session, and what to leave alone.' },
+  { id: 'game', title: 'The game', about: 'What D&D is and the few rules you’ll use all the time.' },
+  { id: 'fights', title: 'Fights', about: 'How combat works and how to keep it fair.' },
+  { id: 'prep', title: 'Preparing', about: 'What to get ready before a session.' },
   { id: 'table', title: 'At the table', about: 'Running the night itself.' },
   { id: 'after', title: 'After the session', about: 'Keeping the story going between games.' },
-  { id: 'first', title: 'Your first game', about: 'A complete first session, step by step.' },
+  { id: 'first', title: 'Your first game', about: 'A whole first session you can run as written.' },
 ];
 
 export const LESSONS: Lesson[] = [
@@ -50,43 +53,40 @@ export const LESSONS: Lesson[] = [
   {
     id: 'what-is-dnd',
     part: 'game',
-    title: 'What this game is, and what you do in it',
+    title: 'What this game is and what you do in it',
     minutes: 3,
-    gist: 'You describe a world, the players say what their characters do, and you decide what happens. That loop is the whole game.',
+    gist: 'What D&D actually is, and what the DM’s job comes down to.',
     blocks: [
       {
-        p: 'Dungeons & Dragons is a conversation with dice. A few friends each play one character, a hero in a fantasy world. One person plays everything else: the weather, the innkeeper, the dragon. That person is the [[dm]], and it is you.',
-      },
-      { p: 'The game moves in a loop of three steps. You will run it hundreds of times in an evening:' },
-      {
-        steps: [
-          'You describe the situation.',
-          'The players say what their characters do.',
-          'You decide what happens, asking for a dice roll only when the outcome is in doubt. Then you describe the new situation.',
-        ],
+        p: 'Dungeons & Dragons is a few friends sitting around making up a story together, with dice to settle the uncertain bits. Each player runs one character, a hero in a fantasy world. You run everything else: the weather, the innkeeper, the dragon. That makes you the [[dm]].',
       },
       {
-        title: 'The loop, once',
+        p: 'In practice the whole evening is one small loop that repeats. You tell the players what’s in front of them, they tell you what their characters do, and you tell them what happens. If it’s obvious what happens, you just say it. If it could go either way, somebody rolls a die. Then you’re back at the start with a slightly different situation.',
+      },
+      {
+        title: 'What that sounds like',
         box: [
-          'You: “The bridge is a single rope, slick with spray. On the far side a lantern is swinging, as if someone is signalling. What do you do?”',
+          'You: “The bridge is a single rope, slick with spray. There’s a lantern swinging on the far side, like someone’s signalling. What do you do?”',
           'Player: “I tie myself to the post first, then cross.”',
-          'You: “Smart. Roll a d20 and add your Dexterity.” She rolls 14. “You slip once, the rope bites, and you are across. The lantern goes dark.”',
+          'You: “Smart. Roll a d20 and add your Dexterity.” She rolls a 14. “You slip once, the rope catches you, and you’re across. The lantern goes out.”',
         ],
       },
-      { h: 'Three things beginners believe that are not true' },
+      { h: 'Stuff new DMs worry about' },
       {
-        list: [
-          '**You are the players’ enemy.** You play the monsters, but you are on the side of a good story. If the players lose every fight, you have lost too.',
-          '**You need to know all the rules.** You need about six of them, and this course teaches those first. The rest you look up, or make up, as they come.',
-          '**You need a script.** You need a situation and a few people who want things. The players supply the plot by poking at it.',
-        ],
-      },
-      { h: 'What makes a DM great' },
-      {
-        p: 'It is not rules knowledge and it is not funny voices. It is three things: the players’ choices change what happens, everyone at the table gets their moments, and the game keeps moving. Every lesson here serves one of those three.',
+        p: 'You aren’t playing against the players. You do run the monsters, and the monsters do try to win, but what you’re after is everyone at the table having a good night, and that includes the players winning most of the time.',
       },
       {
-        p: 'The lessons are short. Read them in order, press the buttons that say “Try it”, and the last one walks you through a complete first session with a ready-made adventure. Words with a dotted underline explain themselves when you click them.',
+        p: 'You also don’t need to know the rules. A handful come up constantly and this course covers those first. The rest you’ll either look up or make up on the spot, and every DM does both.',
+      },
+      {
+        p: 'And you don’t need a script. A script is worse than nothing, because the players won’t follow it. What helps is having a situation, some people in it who want things, and a rough idea of what happens if nobody interferes. There’s a lesson on that later.',
+      },
+      { h: 'What a good DM does' },
+      {
+        p: 'Mostly a good DM makes sure the players’ decisions change things, gives everybody a turn at being the centre of attention, and doesn’t let the game bog down. Knowing the rules cold and doing voices are nice extras, and plenty of great DMs do neither.',
+      },
+      {
+        p: 'The lessons are short and they go in order. Some have a Try it button that sets something up in the app so you can poke at it. The last one is a complete first adventure you can run as written. Any word with a dotted line under it will explain itself if you click it.',
       },
     ],
   },
@@ -95,41 +95,42 @@ export const LESSONS: Lesson[] = [
     part: 'game',
     title: 'The one roll that runs everything',
     minutes: 4,
-    gist: 'Roll a twenty-sided die, add a number, and compare it with a target. Nearly every rule in the game is a version of that.',
+    gist: 'How dice rolls work. Nearly every rule in the game is a variation on this.',
     blocks: [
       {
-        p: 'When a character tries something that might fail, the player rolls a [[d20|d20]] and adds a [[modifier]] from their character sheet. If the total meets or beats a target number, it works.',
+        p: 'When a character tries something that might not work, the player rolls a [[d20|d20]], adds a number from their sheet (the [[modifier]]), and you compare the total to a target. If they meet it or beat it, the thing works. That’s most of the rulebook, and what changes from case to case is what the target is.',
       },
       {
         table: {
-          head: ['What is being tried', 'The roll is called', 'The target is'],
+          head: ['What they’re trying', 'The roll is called', 'The target is'],
           rows: [
-            ['Anything uncertain: climbing, lying, picking a lock', '[[check|an ability check]]', 'a [[dc|DC]] that you choose'],
+            ['Anything uncertain, like climbing, lying or picking a lock', '[[check|an ability check]]', 'a [[dc|DC]] you pick'],
             ['Hitting someone', '[[attack-roll|an attack roll]]', 'the target’s [[ac|Armor Class]]'],
-            ['Resisting something: poison, a trap, a fireball', '[[save|a saving throw]]', 'a DC set by the danger'],
+            ['Resisting something, like poison or a fireball', '[[save|a saving throw]]', 'a DC that comes with the danger'],
           ],
         },
       },
-      { h: 'Choosing the number' },
+      { h: 'Picking the number' },
       {
-        p: 'For checks, you set the DC, and three numbers cover almost everything: **10 is easy, 15 is medium, 20 is hard.** A new character who is good at something adds about +5, so they pass a DC 15 about half the time. Anything in between is fine. Say the number in your head before the dice land, so the roll decides and not your mood.',
+        p: 'For ability checks you choose the DC yourself. Use 10 for something easy, 15 for something moderately hard and 20 for something properly hard, and don’t agonise about the gaps. For a sense of scale, a brand new character who’s good at the thing adds about +5, so a DC 15 is roughly a coin flip for them. Decide the number before the die lands, otherwise you’ll end up deciding based on what they rolled.',
       },
-      { h: 'When not to roll' },
+      { h: 'When to skip the roll' },
       {
-        p: 'Ask for a roll only when success and failure are both interesting. If failing would just stall the game (“you do not find the clue”), skip the roll: let it work, or let it work at a cost. And if something cannot possibly work, say so, and do not let them roll and hope for a 20.',
+        p: 'If there’s nothing interesting about failing, don’t roll. The classic mistake is making players roll to find a clue the adventure can’t continue without, and then having to invent a reason they find it anyway. Just give it to them. The same goes for things that plainly can’t work. Say so up front, because if you let them roll and they get a 20, you’ve got an argument on your hands.',
       },
       { h: 'Advantage and disadvantage' },
       {
-        p: 'When circumstances help, give [[advantage]]: the player rolls two d20s and keeps the higher. When they hurt, give [[disadvantage]]: keep the lower. This is your all-purpose tool. You never have to hunt for a small bonus in a rulebook. You say “that is clever, roll with advantage” and the game moves on.',
+        p: 'If the situation is in the character’s favour, tell the player to roll with [[advantage]], which means rolling two d20s and using the higher. If it’s against them, it’s [[disadvantage]], two dice and the lower. You’ll use this constantly because it saves you looking anything up. A player comes up with a smart plan, they get advantage. Someone’s picking a lock in the dark with a hangover, that’s disadvantage.',
       },
       {
-        say: ['“That sounds risky. Give me a Dexterity check.”', '“You have the high ground and he has not seen you. Roll with advantage.”', '“You do not need to roll for that. It just works.”'],
+        label: 'Things you might say',
+        say: ['“That sounds risky. Give me a Dexterity check.”', '“You’ve got the high ground and he hasn’t seen you. Roll with advantage.”', '“You don’t need to roll for that, it just works.”'],
       },
       {
         tryIt: {
           kind: 'command',
           label: 'Open the roller',
-          note: 'Type adv+3 and press Enter to roll a d20 with advantage and add 3. Then try 2d6+3, and dis for disadvantage.',
+          note: 'Type adv+3 and press Enter to roll a d20 with advantage and add 3. Try 2d6+3 as well, and dis for disadvantage.',
         },
       },
     ],
@@ -137,23 +138,25 @@ export const LESSONS: Lesson[] = [
   {
     id: 'characters',
     part: 'game',
-    title: 'What is on a character sheet',
+    title: 'What’s on a character sheet',
     minutes: 4,
-    gist: 'Six ability scores, a class, a level, hit points and Armor Class. You only need to know what they mean, because monsters use the same numbers.',
+    gist: 'The numbers on a player’s character sheet and what you’ll use them for.',
     blocks: [
-      { p: 'Each player has a character sheet. You do not need to memorise theirs. You need to know what the main numbers mean.' },
       {
-        list: [
-          '**[[ability|Ability scores]].** Strength (muscle), Dexterity (agility and aim), Constitution (toughness), Intelligence (learning), Wisdom (awareness and common sense), Charisma (force of personality). Each has a modifier, usually between −1 and +4, and the modifier is what gets added to rolls.',
-          '**[[class|Class]] and [[level]].** What kind of hero, and how experienced. New characters are level 1.',
-          '**[[proficiency|Proficiency bonus]].** +2 at level 1. It is added to whatever the character is trained in: their weapons, a few [[skill|skills]], a couple of saving throws.',
-          '**[[hp|Hit points]].** How much harm they can take. A level 1 character has about 8 to 12, which is not many.',
-          '**[[ac|Armor Class]].** What an attack has to roll to hit them. About 12 in robes, 16 to 18 in heavy armour with a shield.',
-        ],
+        p: 'Every player has a character sheet, and you don’t have to know what’s on each one. It helps to know what the main numbers are, though, partly because monsters are built out of the same ones.',
       },
-      { h: 'Which ability do I ask for?' },
       {
-        p: 'When a player asks “can I do this?”, the answer is nearly always “yes, roll for it”, and the only question is which ability.',
+        p: 'The six [[ability|ability scores]] are Strength, Dexterity, Constitution, Intelligence, Wisdom and Charisma. Each comes with a modifier, somewhere between −1 and +4 for a starting character, and the modifier is the bit that gets added to dice rolls. The score itself hardly ever matters.',
+      },
+      {
+        p: '[[class|Class]] is what kind of adventurer they are (fighter, wizard, rogue and so on) and [[level]] is how experienced, starting at 1. The [[proficiency|proficiency bonus]] is an extra +2 at low levels that gets added to anything the character is trained in, which covers their weapons, a few [[skill|skills]] and a couple of kinds of saving throw.',
+      },
+      {
+        p: 'Then there are the two numbers you’ll hear most in a fight. [[hp|Hit points]] are how much damage a character can take before they drop, and a level 1 character only has about 8 to 12, so they’re fragile. [[ac|Armor Class]] is what an enemy has to roll to hit them. Someone in robes is around 12 and someone in heavy armour with a shield is 16 to 18.',
+      },
+      { h: 'Which ability to ask for' },
+      {
+        p: 'Players will ask whether they can do things, and mostly the answer is yes, roll for it. Then you need to name an ability. Go with whatever seems closest and don’t worry about getting it wrong.',
       },
       {
         table: {
@@ -171,9 +174,9 @@ export const LESSONS: Lesson[] = [
       {
         title: 'Getting characters for a first game',
         box: [
-          'Each player needs a character. For a first session, do not spend the evening building them. Use ready-made level 1 characters.',
-          'Wizards of the Coast’s own site, D&D Beyond, offers free rules, a free character builder and premade characters with a free account.',
-          'One thing to know: that site now teaches the 2024 revision of the rules, while Augury’s monsters and rule summaries follow the 2014 rules it revised. The two are close cousins. For your first games the differences will not matter. If a number on a player’s sheet disagrees with what you expected, trust the sheet and keep playing.',
+          'Everyone needs a character before you can play, and building them from scratch takes a new group most of an evening. For a first session I’d skip that and use ready-made level 1 characters.',
+          'D&D Beyond, which is the official site, has free rules, a free character builder and premade characters if you make a free account.',
+          'One thing to know. D&D Beyond now teaches the 2024 revision of the rules, and Augury’s monsters and rule summaries are from the 2014 version. They’re very close and you won’t notice in your first few games. If a number on someone’s sheet isn’t what you expected, go with the sheet.',
         ],
       },
     ],
@@ -183,24 +186,24 @@ export const LESSONS: Lesson[] = [
     part: 'game',
     title: 'Exploring, talking, fighting',
     minutes: 3,
-    gist: 'A session is a mix of three kinds of scene. A good night has some of each, and you choose when to switch.',
+    gist: 'The kinds of scene a session is made of, and when to move between them.',
     blocks: [
       {
-        list: [
-          '**Exploring.** The characters move through a place and poke at it. Your job is to describe, answer questions honestly, and reward curiosity with something to find.',
-          '**Talking.** The characters deal with someone. Your job is to play that person fairly: what do they want, what do they know, what would change their mind? Often no dice are needed at all.',
-          '**Fighting.** Time slows to turn-by-turn [[round|rounds]] with their own rules. It is the most structured part of the game, and Augury does most of the bookkeeping.',
-        ],
+        p: 'Most of what happens in a session is one of three things. The characters are poking around somewhere, or they’re talking to someone, or they’re in a fight.',
       },
       {
-        p: 'Different players come alive in different scenes. One wants to fight, one wants to talk to every shopkeeper, one wants to find the secret door. Watch for who leans forward when, and make sure each of them gets their kind of scene at least once a night.',
-      },
-      { h: 'Time is yours to bend' },
-      {
-        p: 'You do not have to play out every minute. Three days on the road can be one sentence: “Three wet days later, you see the lights of the town.” Slow down for what matters, and skip the rest. When a scene has run out of interesting choices, end it and move on to the next one.',
+        p: 'When they’re exploring, you describe the place and answer their questions, and it’s worth making sure there’s something to find when they look. When they’re talking to someone, you play that person as honestly as you can, going off what they want and what they know. A lot of conversations don’t need any dice. Fights are different because they have proper turn-by-turn [[round|rounds]], which the next few lessons cover, and Augury handles most of the bookkeeping for those.',
       },
       {
-        say: ['“Unless anyone wants to do something on the road, you arrive at dusk.”', '“While they argue with the guard, what is everyone else doing?”'],
+        p: 'Players have favourites. You’ll get one who perks up whenever a fight starts, one who wants to chat with every shopkeeper, and one who taps on every wall looking for secret doors. Try to get some of each kind of scene into a night so nobody sits through three hours of the thing they like least.',
+      },
+      { h: 'Skipping time' },
+      {
+        p: 'You don’t have to play through everything. If the party walks for three days and nothing happens, say that in a sentence and get to the town. Likewise when a scene has obviously run out of steam, wrap it up and ask what they do next.',
+      },
+      {
+        label: 'Things you might say',
+        say: ['“Unless anyone wants to do something on the road, you get there at dusk.”', '“While they’re arguing with the guard, what’s everyone else doing?”'],
       },
     ],
   },
@@ -211,44 +214,47 @@ export const LESSONS: Lesson[] = [
     part: 'fights',
     title: 'How a fight runs',
     minutes: 5,
-    gist: 'Everyone rolls for the order, then takes turns. On your turn you can move and do one thing.',
+    gist: 'Turn order, what you can do on a turn, how attacks work, and what happens at 0 hit points.',
     blocks: [
       {
-        steps: [
-          'Everyone rolls [[initiative]]: a d20 plus their Dexterity modifier. You roll for the monsters. Highest goes first.',
-          'Go down the list. Each creature takes its [[turn]].',
-          'After the last one, start again at the top. That is a new [[round]]. Keep going until one side is beaten, runs, or gives up.',
-        ],
+        p: 'A fight starts with everyone rolling [[initiative]], which is a d20 plus their Dexterity modifier. You roll for the monsters. Then you go through everyone from highest to lowest, each taking a [[turn]], and when you reach the bottom you start again at the top. Each pass through the list is a [[round]]. You keep going until one side is dead, has run away or has given up.',
       },
-      { h: 'What a creature can do on its turn' },
+      { h: 'What you can do on a turn' },
       {
-        list: [
-          '**Move** up to its speed, usually 30 feet, before or after acting, or split around it.',
-          '**Take one [[action]]:** attack, cast a spell, Dash (move again), Dodge (attacks against you have disadvantage), Disengage (walk away without being hit), Help (give a friend advantage), Hide, or use an object.',
-          '**Maybe a [[bonus-action|bonus action]]**, but only if something on the sheet grants one.',
-          'Small things are free: a few words, drawing a sword, opening a door.',
-        ],
+        p: 'On your turn you can move, up to your speed, which is 30 feet for most characters, and you can take one [[action]]. You can split the movement up either side of the action.',
+      },
+      {
+        p: 'Attacking and casting a spell are the actions you’ll see nine times out of ten. The others are Dash (move again), Dodge (attacks against you have disadvantage until your next turn), Disengage (walk away from an enemy without it getting a free swing), Help (give an ally advantage on something), Hide, and using an object.',
+      },
+      {
+        p: 'Some characters also get a [[bonus-action|bonus action]], but only when something on their sheet says so. Little things like shouting a warning, drawing a sword or opening a door don’t cost anything.',
       },
       { h: 'Attacking' },
       {
-        p: 'The attacker rolls a d20 and adds their attack bonus. If the total meets or beats the target’s [[ac|Armor Class]], it hits: roll the [[damage]] and subtract it from the target’s [[hp|hit points]]. A 20 on the die is a [[crit|critical hit]]: roll the damage dice twice. A 1 on the die always misses.',
+        p: 'The attacker rolls a d20 and adds their attack bonus. If that equals or beats the target’s [[ac|Armor Class]], it’s a hit, and they roll [[damage]] and take it off the target’s [[hp|hit points]]. Rolling a 20 on the die is a [[crit|critical hit]], which always hits and lets you roll the damage dice twice. Rolling a 1 always misses.',
       },
-      { h: 'When a character drops to 0' },
+      { h: 'Dropping to 0' },
       {
-        p: 'They fall unconscious. They are not dead. At the start of each of their turns they make a [[death-save|death saving throw]]: a d20, where 10 or more is a success. Three successes and they are stable. Three failures and they die. Any healing at all puts them back on their feet, so a friend with a healing spell or potion ends the danger at once. Monsters that reach 0 simply die, unless whoever struck the blow says they are knocking them out.',
+        p: 'A player character who hits 0 hit points is unconscious and dying, which sounds worse than it usually is. At the start of each of their turns they roll a d20 with nothing added, called a [[death-save|death saving throw]]. A 10 or higher is a success and anything lower is a failure. Three successes and they stabilise, three failures and they’re dead. In practice somebody normally heals them long before that, and any healing at all gets them back up.',
       },
-      { h: 'Keeping it quick' },
       {
-        p: 'Fights drag when people wait. Name who is up and who is next, so the next player is already thinking. If someone stalls, give them a gentle ten seconds and then have their character defend themselves this turn.',
+        p: 'Monsters don’t get any of that. At 0 they’re dead, unless the player who dropped them says they wanted to knock them out.',
       },
-      { say: ['“Vex, you are up. Brom, you are next, so start thinking.”', '“The bandit with the scar goes for you. Does a 14 hit?”'] },
+      { h: 'Keeping it moving' },
+      {
+        p: 'The thing that makes fights drag is people not knowing it’s their turn. Call out who’s up and who’s after them. If someone’s still dithering after a bit, tell them their character holds back and defends this round, and move on. They’ll be quicker next time.',
+      },
+      {
+        label: 'Things you might say',
+        say: ['“Vex, you’re up. Brom, you’re after her, so have a think.”', '“The bandit with the scar goes for you. Does a 14 hit?”'],
+      },
       {
         tryIt: {
           kind: 'fight',
           level: 1,
           groups: [{ monsterId: 'bandit', count: 3 }],
           label: 'Set up a practice fight',
-          note: 'Loads four level 1 characters against three bandits on the “Plan a fight” screen. Press “Run this fight” there and play a few rounds by yourself. Nobody is watching.',
+          note: 'Loads four level 1 characters against three bandits on the Plan a fight screen. Press Run this fight there and play a few rounds on your own to see how it goes.',
         },
       },
     ],
@@ -258,34 +264,32 @@ export const LESSONS: Lesson[] = [
     part: 'fights',
     title: 'Running the monsters',
     minutes: 4,
-    gist: 'A stat block is a character sheet for a monster. You need four numbers from it, and Augury rolls the rest.',
+    gist: 'How to read a monster’s stat block, use the fight screen, and play enemies so they’re more than a pile of hit points.',
     blocks: [
       { h: 'Reading a stat block' },
       {
-        p: 'A [[stat-block|stat block]] looks dense, but in a fight you use four things: **Armor Class** (what the players must roll to hit it), **hit points** (how much damage it takes to drop), **its attack** (“+3 to hit” is what it adds to the d20, “1d6+1” is the damage), and occasionally **a saving throw**. Everything else can wait until you are curious.',
+        p: 'A [[stat-block|stat block]] is a monster’s character sheet, and it looks like a lot. During a fight you only need a few bits of it. Armor Class is what the players have to roll to hit it. Hit points are how much damage it takes to kill. The attack line tells you what it adds to the d20 (that’s the “+3 to hit” part) and what damage it does. Now and then you’ll need one of its saving throws. You can ignore everything else until you’re curious.',
       },
-      { h: 'On the fight screen' },
+      { h: 'The fight screen' },
       {
-        list: [
-          'Click a monster’s name to see its stat block. Click one of its actions and Augury rolls the attack and the damage, and shows which characters that roll would hit.',
-          'Type a number beside anyone and press Hit or Heal to change their hit points.',
-          'Press N for the next turn. Augury tracks the round, rolls [[recharge]] abilities, and keeps count of [[death-save|death saves]].',
-          'Any [[condition]] you are unsure of: press Ctrl+K and type its name.',
-        ],
+        p: 'On Run a fight, click a monster’s name to see its stat block. Click one of its attacks and Augury rolls to hit and rolls damage, and tells you which characters that roll would hit. To change someone’s hit points, type a number next to them and press Hit or Heal. N moves to the next turn. Augury keeps count of rounds, [[recharge]] rolls and [[death-save|death saves]] for you.',
       },
-      { h: 'Playing them like creatures, not like targets' },
+      { p: 'If a [[condition]] comes up and you can’t remember what it does, press Ctrl+K and type its name.' },
+      { h: 'Playing them' },
       {
-        list: [
-          '**Monsters want things too.** Bandits want coin and want to live. Wolves want to eat and will not die for it. Ask what this creature wants, and you will know what it does.',
-          '**Fights do not have to end in death.** Enemies run when half of them are down. They surrender. They bargain. A captured bandit who talks is worth more to your story than a dead one.',
-          '**Spread the attacks around.** Do not pile every monster onto one character, and in your first games leave characters who are already down alone. That is the [[ruthless|Ruthless]] switch in the fight planner, and it is off for a reason.',
-        ],
+        p: 'Monsters are more fun when they behave like they want something. Bandits want money and would like to survive the evening, so when two of them go down the others run. Wolves want to eat and won’t fight to the death over it. A captured bandit who’s willing to talk is often more use to your story than a dead one.',
       },
-      { h: 'Describe the hit, not the number' },
       {
-        p: '“You hit for 7” is bookkeeping. “Your axe bites through his shield arm and he staggers back” is a story. Give one line of description with each blow. And when a player lands the blow that ends the fight, hand it to them:',
+        p: 'It’s also worth spreading attacks around the party, so that one player doesn’t get flattened in the first round while everyone else stands about untouched. And for your first few games, once a character’s down, leave them alone. There’s a [[ruthless|Ruthless monsters]] switch on the Plan a fight screen for that, and it’s off by default.',
       },
-      { say: ['“That drops him. How do you finish it?”', '“She sees two of her friends fall, throws down her sword and shouts ‘Enough!’”'] },
+      { h: 'Describing it' },
+      {
+        p: 'Say what the hit looks like along with the number. “Seven damage” is fine for bookkeeping, but “your axe goes through his shield and he staggers” is what people remember. When a player lands the blow that ends the fight, ask them to describe it.',
+      },
+      {
+        label: 'Things you might say',
+        say: ['“That drops him. How do you finish it?”', '“She sees two of her friends go down, throws her sword on the ground and yells ‘Enough!’”'],
+      },
     ],
   },
   {
@@ -293,35 +297,35 @@ export const LESSONS: Lesson[] = [
     part: 'fights',
     title: 'Is this fight fair?',
     minutes: 5,
-    gist: 'The official difficulty maths is rough. Check a fight before you run it, and remember you can still adjust it while it is happening.',
+    gist: 'How to tell whether a fight is too hard before you run it, and what to do if it goes wrong anyway.',
     blocks: [
       {
-        p: 'Every monster has a [[cr|challenge rating]]. The idea is that a CR 1 monster is a fair fight for four level 1 characters. The official method, called rating a fight [[by-the-book|by the book]], adds up the monsters’ experience points and compares the total with a table.',
+        p: 'Every monster has a [[cr|challenge rating]], and the idea is that a CR 1 monster is about right for four level 1 characters. The official way to rate a whole fight, which Augury calls [[by-the-book|by the book]], is to add up the monsters’ experience points and check the total against a table.',
       },
       {
-        p: 'It is often wrong, and mostly for one reason: **numbers matter more than strength.** Four weak monsters get four turns a round. The table tries to correct for that with a multiplier, and frequently overcorrects or undercorrects.',
+        p: 'That method is unreliable, and the main reason is that it’s bad at accounting for numbers. Four weak monsters get four turns every round, which matters more than how tough any one of them is. The table has a multiplier to deal with that, and it often gets it wrong in one direction or the other.',
       },
-      { h: 'A second opinion' },
+      { h: 'Checking a fight' },
       {
-        p: 'On the “Plan a fight” screen, Augury’s [[simulator]] plays your fight out a few thousand times and tells you what tends to happen. It gives a one-word [[verdict]]:',
+        p: 'The Plan a fight screen has a [[simulator]]. You put in your party and the monsters, it plays the fight a few thousand times, and it tells you how those went. The headline is a one-word [[verdict]].',
       },
       {
         table: {
           head: ['Verdict', 'What it means at your table'],
           rows: [
-            ['Trivial, Easy', 'Nobody is in real danger. Good for a first fight, or to let the players feel strong.'],
-            ['Medium', 'A fair fight. Someone may drop to 0 hit points, and they will get back up.'],
-            ['Hard', 'Someone probably drops, and a death is possible. Use it for a climax.'],
-            ['Deadly', 'A character dies about one time in seven, or more often. Run it only on purpose.'],
-            ['Lethal, Slaughter', 'The whole party is often wiped out. Do not run this by accident.'],
+            ['Trivial, Easy', 'Nobody’s in danger. Fine for a first fight, or when you want the players to feel tough.'],
+            ['Medium', 'A proper fight. Someone might drop to 0 and get picked back up.'],
+            ['Hard', 'Someone probably drops and there’s a real chance of a death. Save it for big moments.'],
+            ['Deadly', 'A character dies about one time in seven, or more often than that.'],
+            ['Lethal, Slaughter', 'The whole party often gets wiped out.'],
           ],
         },
       },
       {
-        title: 'Two real examples, for four level 1 characters',
+        title: 'Two examples, with four level 1 characters',
         box: [
-          '**Three bandits.** By the book: Easy. Played out: Easy. The party wins every time, in about two rounds, and someone drops in roughly one fight in ten. This is a good first fight.',
-          '**Four goblins.** By the book: Deadly. Played out: Medium. The party still wins, someone drops about one fight in five, and a death is around one in a hundred. The book would have scared you off a perfectly good fight.',
+          'Three bandits. By the book that’s Easy, and the simulator agrees. The party wins every time in about two rounds, and someone drops in roughly one fight out of ten. It’s a good first fight.',
+          'Four goblins. By the book that’s Deadly. The simulator calls it Medium: the party still wins, someone drops in about one fight in five, and a death happens around one time in a hundred. If you’d trusted the table you’d have skipped a perfectly good fight.',
         ],
       },
       {
@@ -333,20 +337,19 @@ export const LESSONS: Lesson[] = [
           note: 'Loads four level 1 characters against four goblins. Change the number of goblins and watch the verdict move.',
         },
       },
-      { h: 'For your first sessions, aim for Easy or Medium' },
       {
-        p: 'New players do not yet know their characters’ tricks, and you do not yet know how to rescue a fight that is going badly. Start gentle. You can always send in more goblins.',
+        p: 'For your first few sessions I’d stick to Easy and Medium. Your players don’t know what their characters can do yet, and you haven’t had any practice rescuing a fight that’s going badly. You can always add more goblins.',
       },
-      { h: 'Fixing a fight while it is happening' },
+      { h: 'When a fight goes wrong anyway' },
       {
-        list: [
-          '**Too hard:** the enemies run, surrender or get what they came for and leave. A monster can have fewer hit points than its stat block says; nobody sees that number but you. A downed character can be captured and not killed.',
-          '**Too easy:** let them enjoy it. If it matters, more enemies arrive at the end of the round.',
-          '**What not to do:** do not change a die you rolled in the open. Players forgive a hard fight. They do not forgive a rigged one.',
-        ],
+        p: 'If it’s turning out too hard, you’ve got options the players never see. The enemies can decide they’ve had enough and run, or grab what they came for and leave. A monster can quietly have fewer hit points than its stat block says. And a character who goes down can be dragged off as a prisoner, which hands you next session’s plot.',
+      },
+      { p: 'If it’s too easy, mostly let them enjoy it. If it really matters, a couple more enemies can turn up at the end of the round.' },
+      {
+        p: 'The one thing I’d avoid is changing a die roll the players saw. People are fine with a hard fight, but they notice when the dice stop counting.',
       },
       {
-        p: 'The simulator has limits, and lists them on the screen: it has no map, it plays generic characters, and it skips some monster tricks. Treat it as a second opinion, and trust what you see at your own table more.',
+        p: 'Bear in mind what the simulator can’t see. It has no map, it plays generic characters, and it skips some monster abilities, all of which it lists on the screen. If what happens at your table disagrees with it, believe your table.',
       },
     ],
   },
@@ -357,43 +360,40 @@ export const LESSONS: Lesson[] = [
     part: 'prep',
     title: 'What to prepare, and what to skip',
     minutes: 5,
-    gist: 'Prepare a situation, not a script: a strong opening, a few people who want things, a place, some secrets and one fight.',
+    gist: 'What to get ready before a session, how long it should take, and what’s a waste of time.',
     blocks: [
       {
-        p: 'The classic first mistake is to write a plot: first they go to the inn, then they meet the stranger, then they follow him to the mill. The players will do none of it in that order, and you will spend the night dragging them back onto your track. That is [[railroad|railroading]], and it is the surest way to make their choices feel pointless.',
+        p: 'The usual first attempt at preparing is to write out a plot. They go to the inn, they meet the stranger, they follow him to the mill, there’s a fight. Then the players decide the stranger is suspicious and tie him up in the first five minutes, and you’re left choosing between throwing away your notes and forcing everyone back onto your track. Forcing them is called [[railroad|railroading]], and players hate it.',
       },
       {
-        p: 'Prepare a **situation**: who is here, what does each of them want, and what happens if nobody interferes. Then whatever the players do, you know how the world reacts.',
+        p: 'What works better is preparing a situation. Know who’s around, what each of them wants, and what’s going to happen if the party does nothing. Then it doesn’t much matter what the players do, because you know how everyone would react.',
       },
-      { h: 'One page, about forty minutes' },
+      { h: 'What I’d write down' },
+      { p: 'This fits on a page, and takes about forty minutes once you’ve done it a couple of times.' },
       {
         steps: [
-          '**An opening scene** that begins with something already happening. Not “you are in a tavern”. “The ferry is halfway across when something bumps the hull.”',
-          '**Three or four people**, each with a name, a [[want]] and a way of speaking.',
-          '**One or two places** worth describing.',
-          '**Three to five things the party could learn.** Write the facts, not where they are found. You will hand them out wherever the players look.',
-          '**One fight** that you have checked, and a reason it might not turn into a fight.',
-          '**A reward:** coin, a favour owed, a strange object.',
-          '**A question to end on.**',
+          'An opening scene where something’s already happening. “You’re in a tavern” is a slow start. “The ferry’s halfway across when something bumps the hull” gets people talking.',
+          'Three or four people, each with a name, something they [[want]], and a way of talking.',
+          'A place or two worth describing.',
+          'A handful of things the party could find out. Write down the facts and leave open where they’re found, so you can hand them over wherever the players happen to look.',
+          'A fight you’ve checked in the simulator, plus some way it could be avoided.',
+          'A reward of some kind. Money, a favour, a strange object.',
+          'Something to end on that makes them want to come back.',
         ],
       },
-      { h: 'Where it goes in Augury' },
+      { h: 'Putting it in Augury' },
       {
-        list: [
-          'People and places go in “People & places”, with what they want and what they hide.',
-          'Plot lines go in “Threads”.',
-          'Scenes you expect go in as [[idea|ideas]]. During the game, press “It happened” on each one as the players reach it, and it moves into the story.',
-        ],
+        p: 'People and places go in the list on the left of the Story screen, along with what they want and what they’re hiding. Plot lines go in Threads. Scenes you’re expecting go in as [[idea|ideas]], and then during the game you press It happened on each one as the players get to it.',
       },
-      { h: 'What to skip' },
+      { h: 'Not worth your time' },
       {
-        p: 'Maps of places they may never visit. Pages of history nobody will hear. Speeches written out word for word. If you catch yourself preparing something the players will only see if they make one particular choice, stop.',
+        p: 'Maps of places they might never go. Pages of history nobody’s going to ask about. Speeches written out word for word. A decent test is whether the players will only see the thing if they make one specific choice. If so, leave it.',
       },
       {
         tryIt: {
           kind: 'starter',
           label: 'Load a finished example of this',
-          note: 'Loads “Last Ferry to Hollowmere”, a first adventure prepared exactly this way. Look at how little is written down.',
+          note: 'Loads Last Ferry to Hollowmere, a first adventure prepared this way. Have a look at how little is actually written down.',
         },
       },
     ],
@@ -403,34 +403,34 @@ export const LESSONS: Lesson[] = [
     part: 'prep',
     title: 'People who want things',
     minutes: 4,
-    gist: 'Someone in your world needs a name, a want, and one way of talking. The want is what brings them to life.',
+    gist: 'How to make the people in your world feel real with very little preparation.',
     blocks: [
       {
-        p: 'An [[npc|NPC]] does not need a history. They need three things: **a name, something they [[want]], and one manner** you can hold on to. “Captain Orsk. Wants the smuggling kept quiet until the auditor has gone. Speaks slowly and never looks at you.” That is enough to play him for an hour.',
+        p: 'The people the players meet ([[npc|NPCs]], in the jargon) don’t need backstories. Give each one a name, one thing they [[want]], and something about how they talk or carry themselves. “Captain Orsk. Wants the smuggling kept quiet until the auditor’s gone. Speaks slowly and never looks at you.” You could play him for an hour off that.',
       },
       {
-        p: 'The want does the work. Whenever you do not know what someone would say or do, ask what they want, and the answer appears. It also tells you what they do when the players are not there, which is how your world starts to move on its own.',
+        p: 'The want is the important part. Any time you’re stuck on what someone would say or do, think about what they’re after and it’s usually obvious. It also tells you what they get up to while the party’s elsewhere, and that’s where a lot of your future plot comes from.',
       },
-      { h: 'A secret, sometimes' },
+      { h: 'Secrets' },
       {
-        p: 'Give the important ones a [[secret]]: the captain takes a cut from the smugglers himself. Now the players have something to discover, and you have a reason for him to lie.',
+        p: 'For the people who matter, add a [[secret]]. Say the captain’s taking a cut from the smugglers himself. Now he has a reason to lie to the party, and the party has something to dig up.',
       },
-      { h: 'You do not have to do voices' },
+      { h: 'Voices' },
       {
-        p: 'If voices are not your thing, describe the voice in a line and then speak normally: “She talks fast and never finishes a sentence.” The players will hear it in their heads.',
+        p: 'You don’t have to do them. Plenty of DMs describe the voice once (“she talks fast and never finishes a sentence”) and then speak normally, and the players fill in the rest themselves.',
       },
       { h: 'How they feel about the party' },
       {
-        p: 'Augury calls this [[stance]]: hostile, wary, neutral, friendly or ally. Move it when the party earns it. A guard they humiliated becomes hostile. A ferrywoman whose brother they rescue becomes an ally. Players love to see that the world remembers.',
+        p: 'Augury has a setting for this called [[stance]], running from hostile through to ally. Change it when the party gives someone a reason. If they humiliate a guard he’s going to hold a grudge, and if they rescue the ferrywoman’s brother she’s on their side for good. Players really notice when people in the world remember what they did.',
       },
       {
-        title: 'Keep a list of spare names',
+        title: 'Spare names',
         box: [
-          'Players will ask the name of someone you never planned. Keep six unused names on a card and cross them off as you use them. Then write the new person down, because the players will remember them even if you do not.',
-          'In Augury, type @ and a name while you are logging a point, and that person is added for you. Fill in what they want after the game.',
+          'Players will ask the name of someone you made up four seconds ago. Keep a few unused names on a card so you’re not caught out, and write down whichever one you use, because the players will remember that person long after you’ve forgotten.',
+          'In Augury you can type @ and a name while you’re logging a point and that person gets added for you. Fill in what they want after the game.',
         ],
       },
-      { tryIt: { kind: 'go', tab: 'story', label: 'Open People & places', note: 'It is on the left of the Story screen. Add one person, and give them a want.' } },
+      { tryIt: { kind: 'go', tab: 'story', label: 'Open People & places', note: 'It’s on the left of the Story screen. Add someone and give them a want.' } },
     ],
   },
   {
@@ -438,40 +438,36 @@ export const LESSONS: Lesson[] = [
     part: 'prep',
     title: 'Threads, clocks and consequences',
     minutes: 5,
-    gist: 'A thread is an unanswered question. A clock makes the world move without the players. Choices should come back.',
+    gist: 'Keeping track of plot lines, making the world move without the players, and bringing their decisions back later.',
     blocks: [
       { h: 'Threads' },
       {
-        p: 'A [[thread]] is a plot line that runs across sessions, and the easiest way to write one is as a question: “Who pays the smugglers?” “What is under the lake?” Keep two to four open at a time. More than that and nobody, including you, remembers them.',
+        p: 'A [[thread]] is a plot line that carries on from one session to the next. They’re easiest to write as questions, like “Who’s paying the smugglers?” or “What’s under the lake?” Two to four on the go is plenty. Past that people lose track, you included.',
       },
       { h: 'Clocks' },
       {
-        p: 'A [[clock|countdown clock]] is a row of four, six or eight empty segments attached to a danger, with a note of what happens when it fills: “The bell tolls on its own and the drowned walk ashore.” Fill a segment whenever time passes, the party ignores the problem, or something goes wrong.',
+        p: 'A [[clock|countdown clock]] is a way of tracking a danger that’s getting closer. You pick a number of segments, usually four, six or eight, and write down what happens when they’re all filled in, something like “the bell tolls on its own and the drowned walk ashore”. Then you fill a segment whenever time passes, or the party ignores the problem, or something goes wrong.',
       },
       {
-        p: 'Two rules make clocks work. **Every tick should show.** The players should notice something each time: a toll at dawn, fish floating belly up. And **when it fills, it happens.** Do not flinch. A world where the bad thing arrives if you ignore it is a world the players take seriously.',
+        p: 'Clocks only do their job if the players can tell they’re moving, so every time you fill a segment, show them something. A toll at dawn, say, or dead fish on the shore. And when the clock does fill up, let the bad thing happen. It’s tempting to go easy at that point, but if the threat never arrives the players stop believing in threats.',
       },
       { h: 'Choices and loose ends' },
       {
-        p: 'When the party makes a real decision, write it down as a [[choice]]: “Sold the clapper’s location to the Guild.” When they leave something hanging, write a [[loose-end|loose end]]: “Promised Mirna to find her brother.” Then bring it back two sessions later. The moment a player says “oh no, that is because of what we did” is the best feeling this game has.',
+        p: 'When the party makes a real decision, log it as a [[choice]], like “Sold the clapper’s location to the Guild.” When they leave something unfinished, log a [[loose-end|loose end]], like “Promised Mirna to find her brother.” A couple of sessions later, bring one back. Players love finding out that something happening now is because of what they did weeks ago.',
       },
       { h: 'Meanwhile' },
       {
-        p: 'Between sessions, ask what each important person did while the party was busy. Write it as a [[meanwhile]] note. It stays out of the recap you read to the players, and it is where your next session comes from.',
+        p: 'Between sessions, have a think about what the main people in your world were doing while the party was busy, and jot it down as a [[meanwhile]] note. Those stay out of the recap you read to the players. A lot of the time they turn into your next session.',
       },
       { h: 'In Augury' },
       {
-        list: [
-          'Type # and a name in a point to tie it to a thread. Click a thread to give it a clock.',
-          'Choices and loose ends stay marked “open” until you settle them.',
-          '[[what-next|What next]] gathers all of it: clocks about to fill, open choices, threads and people nobody has mentioned for two sessions.',
-        ],
+        p: 'Put # and a name in a point to attach it to a thread. Click a thread to give it a clock. Choices and loose ends stay marked open until you settle them, and [[what-next|What next]] collects everything that’s waiting on you: clocks that are nearly full, open choices, and threads or people nobody’s mentioned in a while.',
       },
       {
         tryIt: {
           kind: 'example',
           label: 'Look at a campaign three sessions in',
-          note: 'Loads “The Drowned Bell”, the same story a few sessions later, so you can see threads, a clock one tick from full, and a busy “What next” list.',
+          note: 'Loads The Drowned Bell, the same story a few sessions later, so you can see threads, a clock that’s nearly full, and a busy What next list.',
         },
       },
     ],
@@ -479,27 +475,27 @@ export const LESSONS: Lesson[] = [
   {
     id: 'clues-and-secrets',
     part: 'prep',
-    title: 'Clues, and never hiding the story behind one roll',
+    title: 'Clues, and not hiding the story behind one roll',
     minutes: 3,
-    gist: 'If the players must learn something for the game to continue, give them three ways to learn it, and make none of them depend on a single roll.',
+    gist: 'How to make sure the players actually find out what they need to know.',
     blocks: [
       {
-        p: 'Here is how a session dies. The only clue is in the desk. The player searches the desk and rolls a 4. You say “you find nothing”. Everyone looks at each other. The story has stopped, and you are the one who stopped it.',
+        p: 'A common way for a session to grind to a halt goes like this. The clue’s in the desk. A player searches the desk and rolls a 4. You tell them they don’t find anything, because that’s what a 4 means. Now nobody knows what to do next, and the awkward part is that you set it up that way.',
       },
-      { h: 'Three ways in' },
+      { h: 'Give them more than one way in' },
       {
-        p: 'For anything the players need to know, prepare three different ways they could find it out: a person who would tell them, a thing they could find, a scene they could witness. They will miss one, misread another, and catch the third. Game masters often call this the three clue rule.',
+        p: 'For anything the players have to learn, come up with about three ways they could learn it. Maybe someone would tell them, there’s something they could find, and there’s something they could see happen. They’ll walk past one and misunderstand another. People call this the three clue rule.',
       },
-      { h: 'Let the facts float' },
+      { h: 'Don’t nail facts to locations' },
       {
-        p: 'Write down **what** can be learned, not **where**. “The crates are stamped with a lantern.” If the players never open the crates but do question a dock hand, the dock hand mentions the lantern stamp. The fact reaches them by whatever door they chose.',
+        p: 'Write down what there is to find out and leave where it’s found open. Say the fact is that the crates are stamped with a lantern. If the players never open a crate but they do lean on a dock hand, he mentions the stamp. They get the information through whichever door they picked.',
       },
-      { h: 'A failed roll still moves things' },
+      { h: 'When they fail the roll' },
       {
-        p: 'If you do roll for a clue, make failure cost something other than the clue: it takes an hour and the guard changes; they find it but leave a mess; they learn half of it. The story goes on either way, just differently.',
+        p: 'If you do have them roll for a clue, make the price of failing something other than the clue. It takes an hour and the guards change shift, or they find it but leave an obvious mess, or they only get half the story. The game carries on with the party slightly worse off, which is a lot more interesting than a dead stop.',
       },
       {
-        p: 'In Augury, log what the party learns as a [[clue]]. If a thread or a person has a [[secret]] and no clue points at it yet, “What next” will tell you to plant one.',
+        p: 'In Augury, log what they learn as a [[clue]]. If one of your threads or people has a [[secret]] and no clue points at it yet, What next will remind you to plant one.',
       },
     ],
   },
@@ -510,28 +506,33 @@ export const LESSONS: Lesson[] = [
     part: 'table',
     title: 'Before the first session',
     minutes: 4,
-    gist: 'Agree what kind of game this is, how the characters know each other, and what nobody wants in it. Ten minutes now saves months later.',
+    gist: 'A short chat to have with your players before the first game.',
     blocks: [
       {
-        p: 'A [[session-zero|session zero]] can be a ten minute chat before you start. Four things to settle:',
+        p: 'Before you start, have a quick talk with everyone about what you’re all signing up for. People call it [[session-zero|session zero]], and it can be ten minutes at the start of the first night.',
       },
       {
-        list: [
-          '**What kind of game.** Swashbuckling and silly, or grim and dangerous? How long is a session, and how often will you play?',
-          '**What stays out.** Ask plainly whether there is anything people do not want in the game. Some tables call these [[lines-and-veils|lines and veils]]: a line never appears; a veil can happen but is not described. Say yours first so it is easy for others.',
-          '**Why these characters are together.** Do not start with strangers in a tavern deciding whether to trust each other. Ask each player how their character knows the one to their left.',
-          '**What you need from them.** Say it out loud: “Please make characters who want to go on an adventure with these people.” It prevents the lone wolf who refuses every hook.',
-        ],
-      },
-      { h: 'Tell them you are new' },
-      {
-        p: 'It is the best thing you can do for your nerves. Players are far kinder to a DM who says so, and it gives you permission to pause, look things up and make mistakes.',
+        p: 'Find out what kind of game people want. Silly and swashbuckling is a very different evening from grim and dangerous, and it’s better to know now. Sort out how long sessions will be and how often you’ll play.',
       },
       {
+        p: 'Ask if there’s anything people would rather not have come up. You don’t need a formal system, though some tables use [[lines-and-veils|lines and veils]]. It helps if you go first and name something yourself, because then nobody feels awkward for speaking up.',
+      },
+      {
+        p: 'Work out why these characters are travelling together. Starting with a bunch of strangers who then have to decide whether they trust each other eats an hour and often goes badly. Ask each player how their character knows the one to their left and you’re done.',
+      },
+      {
+        p: 'And tell them plainly what you need, which is characters who want to go on an adventure with this group. It heads off the brooding loner who refuses to get involved in anything.',
+      },
+      { h: 'Tell them you’re new' },
+      {
+        p: 'It takes the pressure off. Players are much more forgiving when they know, and you’ve given yourself room to stop and look things up.',
+      },
+      {
+        label: 'Things you might say',
         say: [
-          '“This is my first time running a game. I will get rules wrong. When I do not know one, I will make a call so we keep moving, and look it up afterwards.”',
-          '“Is there anything anyone would rather not have in the game?”',
-          '“Before we start: how does your character know the person on your left?”',
+          '“This is my first time running a game, so I’m going to get rules wrong. When I don’t know one I’ll make a call to keep us moving and look it up afterwards.”',
+          '“Is there anything anyone would rather we left out?”',
+          '“Before we start, how does your character know the person on your left?”',
         ],
       },
     ],
@@ -541,33 +542,32 @@ export const LESSONS: Lesson[] = [
     part: 'table',
     title: 'Describing things, and keeping the game moving',
     minutes: 4,
-    gist: 'Describe in two or three details, end with “what do you do?”, and cut any scene that has stopped being interesting.',
+    gist: 'How to describe a scene without losing people, and how to stop the game dragging.',
     blocks: [
-      { h: 'Three details and a question' },
+      { h: 'Describing a scene' },
       {
-        p: 'Long descriptions lose people. Give something they see, one thing from another sense, and one thing that invites action. Then stop talking and ask.',
+        p: 'Keep descriptions short. Say what they see, add a sound or a smell, and mention one thing they might want to do something about. Then ask what they do. If you talk for much longer than that, people stop listening.',
       },
       {
-        title: 'Flat, and better',
+        title: 'The same room twice',
         box: [
-          'Flat: “You enter the old pier warehouse. It is dark and there are crates.”',
-          'Better: “The warehouse smells of tar and wet rope. Somewhere inside, a lantern is moving between stacked crates, and you hear two voices arguing in whispers. What do you do?”',
+          '“You enter the old pier warehouse. It’s dark and there are crates.”',
+          '“The warehouse smells of tar and wet rope. Somewhere inside, a lantern’s moving between the stacks of crates, and you can hear two people arguing in whispers. What do you do?”',
         ],
       },
       { h: 'Pacing' },
       {
-        list: [
-          '**Skip the dull parts.** Travel, shopping and sleeping are one sentence each unless something happens.',
-          '**When the energy drops, something happens.** A knock at the door. A scream outside. A messenger out of breath.',
-          '**When they are stuck, give them something.** Not the answer: a new fact, or someone arriving who needs something.',
-          '**Ask what the characters feel.** “What does your character make of this place?” gets a quiet table talking.',
-        ],
+        p: 'Travel, shopping and sleeping get a sentence each unless something happens during them. When the table goes quiet or people start checking their phones, make something happen. A knock at the door will do, or a scream outside, or a messenger who’s run the whole way.',
       },
-      { h: 'How to end a session' },
       {
-        p: 'Start looking for an ending ten minutes before time. Stop on a question or a reveal, not when everyone is tired: the door opens, the bell tolls, the letter turns out to be signed by a friend. Then ask what they plan to do next time. Their answer is your preparation list.',
+        p: 'If the players are stuck, give them something new to work with. It doesn’t have to be the answer. A fresh fact will do, or someone turning up who wants something from them.',
       },
-      { say: ['“And that is where we will stop tonight.”', '“What are you all planning to do first next time?”'] },
+      { p: 'A quiet table often opens up if you ask about the characters. “What does your character make of this place?” gets people talking.' },
+      { h: 'Ending the night' },
+      {
+        p: 'Start looking for a stopping point about ten minutes before you have to finish. The best place to stop is on a reveal or a question, like a door opening or a letter turning out to be from someone they trusted. Then ask what they’re planning to do next time and write it down, because that’s most of your preparation for the next session done.',
+      },
+      { label: 'Things you might say', say: ['“And that’s where we’ll stop for tonight.”', '“What are you all planning to do first next time?”'] },
     ],
   },
   {
@@ -575,99 +575,94 @@ export const LESSONS: Lesson[] = [
     part: 'table',
     title: 'Saying yes, and making it up',
     minutes: 4,
-    gist: 'When a player has an idea, your first answer should be “yes, and here is what it costs”. When they go somewhere you did not prepare, use what you already have.',
+    gist: 'What to do when a player wants to try something, and how to cope when they go somewhere you didn’t plan for.',
     blocks: [
-      { h: 'Four answers to “can I…?”' },
+      { h: 'When a player asks if they can do something' },
       {
-        list: [
-          '**Yes.** It works. Use this more than feels natural.',
-          '**Yes, and.** It works, and something extra happens because of it.',
-          '**Yes, but.** It works at a cost, or with a complication. This is the most useful one.',
-          '**No, but.** That cannot work, and here is something close that could.',
-        ],
+        p: 'Lean towards yes. A lot of new DMs say no out of nerves, and the game’s nearly always better when you let people try things.',
       },
       {
-        p: 'A flat “no” is for things that would spoil the game for others. Never use it to protect your plan. If a clever idea skips your whole evening’s preparation, let it, and enjoy how pleased they are.',
+        p: 'Often the best answer is yes with a catch. They can swing across on the rope, but it’s old and it might not hold. They can talk their way past the guard, but he’ll remember their faces. If something really can’t work, offer them the nearest thing that could.',
+      },
+      {
+        p: 'Save a flat no for things that would wreck the game for the other players, and don’t use it to protect your plans. If someone’s clever idea skips half of what you prepared, let it work. They’ll be delighted, and you can reuse the stuff they skipped.',
       },
       { h: 'When they go off the map' },
+      { p: 'They will, probably in the first hour. A few things help.' },
       {
-        list: [
-          '**Reuse.** The scene you prepared for the mill works at the lighthouse. The players never see your notes, so they cannot tell.',
-          '**Ask them.** “You have been to this town before. What do you remember about it?” Players give you better material than you would invent, and they are delighted when it becomes true.',
-          '**Use what is already in play.** Who has not appeared for a while? Which clock has not ticked? In Augury, “What next” and the [[twist]] button are for exactly this moment.',
-          '**Buy time.** “Give me two minutes” is a complete sentence. Nobody minds.',
-        ],
+        p: 'You can reuse what you’ve got. The scene you wrote for the mill works just as well at the lighthouse, and the players can’t see your notes.',
       },
       {
-        p: 'If you have set up the [[story-partner|story partner]], you can also ask it mid-game: it reads your notes and suggests what could happen next. Treat what it says as a suggestion from a friend who has read your notes. You decide.',
+        p: 'You can ask them. “You’ve been to this town before, what do you remember about it?” Players come up with good material, and they love it when their idea turns out to be true.',
       },
-      { say: ['“Yes, you can swing across. But the rope is old, so if you roll under 10 it holds you and then snaps behind you.”', '“You cannot talk the gate open. You could talk your way into the guardhouse, though.”'] },
+      {
+        p: 'You can look at what’s already in play, like who hasn’t shown up for a while or which clock hasn’t moved. In Augury that’s what What next and the [[twist]] button are for.',
+      },
+      { p: 'Or you can ask for a couple of minutes to think. Nobody minds.' },
+      {
+        p: 'If you’ve set up the [[story-partner|story partner]] you can ask it too. It reads your notes and suggests things. Take what’s useful and ignore the rest.',
+      },
+      {
+        label: 'Things you might say',
+        say: ['“Yeah, you can swing across. The rope’s old though, so on a roll under 10 it holds you and then snaps behind you.”', '“You can’t talk the gate open. You could probably talk your way into the guardhouse.”'],
+      },
     ],
   },
   {
     id: 'rulings',
     part: 'table',
-    title: 'When you do not know the rule',
+    title: 'When you don’t know the rule',
     minutes: 3,
-    gist: 'Make a fair call in ten seconds, say you will check after the game, and move on.',
+    gist: 'What to do when you don’t know the rule, which will be often.',
     blocks: [
       {
-        p: 'You will not know the rule. Often. Experienced DMs do not either. What they have learned is that five minutes of page-flipping costs more than getting it slightly wrong.',
+        p: 'At some point in every session someone will try something and you won’t know the rule for it. That’s normal, and it stays normal however long you’ve been doing this. Stopping the game for five minutes to hunt through a rulebook is nearly always worse than making something up.',
       },
-      { h: 'The ten second ruling' },
+      { h: 'Making a call' },
       {
-        steps: [
-          'Decide which ability fits.',
-          'Pick a [[dc|DC]]: 10, 15 or 20.',
-          'Have them roll. Give advantage if the plan was clever.',
-          'Say: “That is how it works tonight. I will look it up after.”',
-        ],
+        p: 'Pick whichever ability fits best, pick a [[dc|DC]] of 10, 15 or 20, and have them roll. If their plan was a good one, give them advantage. Tell the table that’s how it works for tonight and you’ll check afterwards. The whole thing should take about ten seconds.',
       },
       {
-        list: [
-          '**When unsure, favour the players.** A generous mistake is forgotten. A stingy one is remembered.',
-          '**Be consistent.** If it worked that way for one player, it works that way for the next.',
-          '**Look it up afterwards**, and tell everyone next session what the real rule is. That is how the whole table learns.',
-        ],
+        p: 'If you’re torn, rule in the players’ favour. And once you’ve ruled one way, rule the same way the next time it comes up tonight. After the session, look up the real rule and mention it at the start of the next one. That’s how most groups end up learning the game.',
       },
-      { h: 'When a player argues' },
+      { h: 'If a player disagrees' },
       {
-        p: 'Hear them out once, briefly. Then decide. “I hear you. For tonight it works like this, and we will check after.” If they know the rule better than you, thank them and use it. You are the referee, not the expert.',
+        p: 'Let them make their case, briefly, and then decide. If they obviously know the rule better than you do, say thanks and go with theirs. You’re there to keep the game running, and nobody expects you to be the rules expert as well.',
       },
-      { h: 'When you get it wrong' },
+      { h: 'If you got it wrong' },
       {
-        p: 'Say so, fix it going forward, and do not rewind more than a moment. “I had that wrong last week. From now on it works this way.” Nobody thinks less of you. They think more.',
+        p: 'Say so and use the right rule from now on. Don’t go back and redo what already happened unless it was seconds ago. Owning up to a mistake costs you nothing with players.',
       },
       {
-        tryIt: { kind: 'command', label: 'Look something up', note: 'Type a word you are unsure of, such as prone, initiative or advantage, and Augury explains it.' },
+        tryIt: { kind: 'command', label: 'Look something up', note: 'Type a word you’re unsure of, like prone or initiative, and Augury explains it.' },
       },
     ],
   },
   {
     id: 'spotlight',
     part: 'table',
-    title: 'Giving everyone a turn in the light',
+    title: 'Giving everyone a turn',
     minutes: 3,
-    gist: 'Notice who has not spoken lately, and ask them a direct question by their character’s name.',
+    gist: 'Making sure everyone at the table gets to do things, including the quiet ones.',
     blocks: [
       {
-        p: 'Left alone, a table drifts toward its loudest player. Sharing the [[spotlight]] is a job nobody else at the table is doing.',
+        p: 'Tables drift towards whoever talks most. It’s rarely anyone’s fault, but you’re the only person in a position to do anything about it. DMs call the thing you’re sharing out the [[spotlight]].',
+      },
+      { p: 'When there’s a lot going on, go round the table and ask each player what their character’s doing, then sort them out one at a time.' },
+      {
+        p: 'Ask quiet players direct questions, and make them easy ones. “Sefa, you grew up by the water. What do you notice about this lake?” Using the character’s name helps.',
       },
       {
-        list: [
-          '**Go round.** In a busy scene, ask each player in turn what their character is doing, and resolve them one at a time.',
-          '**Ask the quiet ones directly**, by character name, with an easy question: “Sefa, you grew up near water. What do you notice about this lake?”',
-          '**Give each character something only they can do.** A lock for the rogue, an old inscription for the wizard, a frightened child for the cleric.',
-          '**Steer the loud ones kindly.** “Hold that thought. Brom, what are you doing while this is going on?”',
-        ],
+        p: 'Put things in the adventure that suit particular characters, like a lock for the rogue, an old inscription for the wizard, or a scared kid for the cleric to look after.',
       },
-      { h: 'When the party splits up' },
+      { p: 'With someone who’s taking over, a friendly interruption does it. “Hang on to that. Brom, what are you up to while this is happening?”' },
+      { h: 'Splitting the party' },
       {
-        p: 'It is fine. Cut between the groups every few minutes, and cut at a small cliffhanger: “You open the trapdoor and see… hold on. Back at the inn, what are you two doing?” Both groups stay interested because both are waiting.',
+        p: 'People say never split the party, and it’s fine really. Switch between the groups every few minutes, and try to switch just as something’s about to happen. “You lift the trapdoor and... hold on. What are you two doing back at the inn?” Both halves stay interested because both are waiting to find out.',
       },
-      { h: 'Find out what each player came for' },
+      { h: 'What people come for' },
       {
-        p: 'One wants fights, one wants to talk to everyone, one wants puzzles, one mostly wants to hang out with friends. None of them is wrong. After a session or two you will know, and you can drop one thing into each night for each of them.',
+        p: 'After a session or two you’ll have a feel for what each player enjoys. Some want fights, some want to talk to everybody, some like puzzles, and some are mostly there to see their friends. All of that’s fine. Try to get something for each of them into every night.',
       },
     ],
   },
@@ -676,31 +671,34 @@ export const LESSONS: Lesson[] = [
     part: 'table',
     title: 'When it goes wrong',
     minutes: 4,
-    gist: 'Characters die, preparation gets skipped and arguments happen. Each has a calm answer.',
+    gist: 'The things that go wrong at most tables sooner or later, and what to do about each.',
     blocks: [
-      { h: 'A character is dying' },
+      { h: 'A character’s dying' },
       {
-        p: '[[death-save|Death saves]] give the table time, and any healing ends the danger. If a character does die, let it matter: give them last words, let the others react, do not rush on. Then get that player back into the game fast, with a new character who arrives in the next scene. In your first few sessions, it is perfectly fair to have enemies capture a fallen character and not kill them.',
+        p: 'You’ve got more time than it feels like. [[death-save|Death saves]] take a few rounds to run out, and any healing stops them. If a character does die, don’t hurry past it. Let them have some last words and let the other players react. After that, the priority is getting the player back in the game, so have their new character turn up in the next scene. In your early sessions it’s completely fair for enemies to take a fallen character prisoner.',
       },
-      { h: 'Everyone is down' },
+      { h: 'Everybody’s down' },
       {
-        p: 'A [[tpk|total party kill]] does not have to end the campaign. They wake in a cell, robbed and in debt to whoever spared them. That is a better story than starting over, and it is why monsters with a [[want]] are more useful than monsters who only kill.',
+        p: 'People call this a [[tpk|total party kill]], and it doesn’t have to finish the campaign. The party can wake up in a cell with their money gone, owing a favour to whoever decided to keep them alive. That’s often a better story than the one you’d planned. It’s also a good reason to give your monsters a [[want]] beyond killing people.',
       },
-      { h: 'They skipped everything you prepared' },
+      { h: 'They skipped what you prepared' },
       {
-        p: 'Good. They found something they care about more. Follow them, improvise, and move your unused scenes to wherever they go next. Nothing you prepared is wasted until the players have seen it.',
+        p: 'Then they’ve found something they care about more, which is good news. Go with it. Whatever they skipped can show up somewhere else later, since the players never knew it existed.',
       },
-      { h: 'An argument about the rules' },
-      { p: 'Make a ruling and move on, as in the last lesson. Do not let it eat the night.' },
-      { h: 'A player is spoiling it for others' },
+      { h: 'A rules argument' },
+      { p: 'Make a ruling like in the last lesson and keep going. It isn’t worth losing twenty minutes over.' },
+      { h: 'Someone’s spoiling it for the others' },
       {
-        p: 'Do not fix it inside the game, by punishing the character. Talk to the person, privately, after the session, and be plain about what you saw and what you need.',
+        p: 'Talk to them about it in private, after the session. Tell them what you noticed and what you’d like to change. Trying to fix it inside the game by punishing their character tends to make things worse.',
       },
-      { h: 'You have frozen' },
+      { h: 'Your mind’s gone blank' },
       {
-        p: 'Call a five minute break. Get a drink. Look at your notes, or at “What next”. When you come back, start with something happening. It works every time.',
+        p: 'Call a five minute break. Get a drink, look over your notes or What next, and when everyone’s back, open with something happening.',
       },
-      { say: ['“Let us take five. I want to think about what happens next.”', '“You wake up. It is cold, your hands are tied, and your coin is gone.”'] },
+      {
+        label: 'Things you might say',
+        say: ['“Let’s take five. I want to think about what happens next.”', '“You wake up. It’s cold, your hands are tied, and your money’s gone.”'],
+      },
     ],
   },
 
@@ -710,29 +708,29 @@ export const LESSONS: Lesson[] = [
     part: 'after',
     title: 'Notes, the recap, and next time',
     minutes: 4,
-    gist: 'Five minutes after each session: write down what happened, tick the clocks, and ask the players what they want to do next.',
+    gist: 'What to write down, what to do in the five minutes after a game, and how to start the next one.',
     blocks: [
       {
-        p: 'A campaign is a memory you keep on the players’ behalf. If you remember what they did three weeks ago, and it matters tonight, they will think you are a genius.',
+        p: 'Players are impressed out of all proportion when you remember something they did three weeks ago and it comes back. A few notes is all it takes.',
       },
       { h: 'During the game' },
       {
-        p: 'On the Story screen, type one line for anything worth remembering and press Enter. Each line is a [[point]]. A plain one is a [[beat]]. Mark decisions as a [[choice]], promises and questions as a [[loose-end|loose end]], and discoveries as a [[clue]]. If typing during play is too much at first, do it in the five minutes after everyone leaves, while you still remember.',
+        p: 'On the Story screen, type a line for anything worth remembering and press Enter. Each line is a [[point]]. An ordinary one is a [[beat]]. Mark decisions as a [[choice]], promises and unanswered questions as a [[loose-end|loose end]], and things they found out as a [[clue]]. If typing while you run the game is too much to begin with, do it straight after everyone’s left, before you forget.',
       },
-      { h: 'Right after' },
+      { h: 'Straight afterwards' },
       {
         steps: [
-          'Ask the players what they plan to do next time. Write it down.',
-          'Fill a segment on any [[clock]] that should have moved.',
-          'Ask what the important people did while the party was busy, and add it as a [[meanwhile]] note.',
-          'Read [[what-next|What next]]. Pick two things from it and write them as [[idea|ideas]] for next session.',
+          'Ask the players what they’re planning to do next time, and write it down.',
+          'Fill in a segment on any [[clock]] that ought to have moved.',
+          'Think about what the main people were up to while the party was busy and add it as a [[meanwhile]] note.',
+          'Read [[what-next|What next]], pick a couple of things from it, and write them up as [[idea|ideas]] for next session.',
         ],
       },
       { h: 'Before the next one' },
       {
-        p: 'Press “Start session” so the new night has its own page. Then open “Last time” for a [[recap]] to read aloud, with the off-screen notes left out. Better still, ask a player to recap first. You will learn what they thought was important, which is rarely what you expected.',
+        p: 'Press Start session so the new night gets its own section. Last time gives you a [[recap]] to read out, with the off-screen notes left out. You can also ask one of the players to recap first. It’s a good way to find out what they thought mattered, which is often different from what you thought.',
       },
-      { tryIt: { kind: 'go', tab: 'story', label: 'Open the Story screen', note: 'Type one line into “What just happened?” and press Enter to see how it works.' } },
+      { tryIt: { kind: 'go', tab: 'story', label: 'Open the Story screen', note: 'Type a line into the box at the top and press Enter to see how it works.' } },
     ],
   },
   {
@@ -740,34 +738,27 @@ export const LESSONS: Lesson[] = [
     part: 'after',
     title: 'Getting better at it',
     minutes: 3,
-    gist: 'Ask your players what they enjoyed, steal from everything you love, and run more games.',
+    gist: 'How to keep improving once you’ve got a few sessions behind you.',
     blocks: [
-      { h: 'Ask two questions' },
+      { h: 'Ask them' },
       {
-        p: 'At the end of a session, ask each player for one thing they enjoyed and one thing they would like more of. Some tables call it stars and wishes. It takes two minutes, and it tells you exactly what to prepare.',
+        p: 'At the end of a session, ask each player for one thing they enjoyed and one thing they’d like more of. Some groups call it stars and wishes. It takes a couple of minutes and you come away knowing what to prepare.',
       },
-      { h: 'Listen to what they talk about afterwards' },
+      { h: 'Notice what they talk about' },
       {
-        p: 'What the players are still discussing on the way out is what the game is about. If they spent ten minutes on a throwaway shopkeeper, she is now important. Bring her back.',
+        p: 'Whatever the players are still going on about as they put their coats on is the bit that landed. If they spent ten minutes on a shopkeeper you invented on the spot, she’s a major character now and you should bring her back.',
       },
-      { h: 'Steal' },
+      { h: 'Borrow' },
       {
-        p: 'Every DM does. Take the heist from a film, the feud from a novel, the villain from a show. Change the names. By the time your players have been through it, it will be yours.',
+        p: 'Every DM lifts plots from films, books and TV. Take the heist from one thing and the family feud from another, change the names, and nobody will know. By the time your players have had a go at it, it won’t look much like the original anyway.',
       },
-      { h: 'Learn rules as they come up' },
+      { h: 'Rules' },
       {
-        p: 'You do not need to study. After each session, look up the one or two things that came up and confused you. In ten sessions you will know more rules than most players.',
+        p: 'You don’t need to sit down and study. After each session, look up the one or two things that confused you. Ten sessions in, you’ll know the rules better than most of your players.',
       },
-      { h: 'The whole job, again' },
+      { h: 'Nerves' },
       {
-        list: [
-          'Their choices change what happens.',
-          'Everyone gets a moment.',
-          'The game keeps moving.',
-        ],
-      },
-      {
-        p: 'If you managed those three, it was a good session, whatever else went wrong. And you will be nervous before the first one. Everybody is. The people at your table want this to be fun as much as you do, and they are on your side.',
+        p: 'You’ll be nervous before the first one, and probably before the fifth. The people at your table want it to go well just as much as you do. If their choices mattered, everyone got to do something and the evening didn’t drag, you ran a good game, whatever else went wrong.',
       },
     ],
   },
@@ -778,50 +769,49 @@ export const LESSONS: Lesson[] = [
     part: 'first',
     title: 'Run your first session',
     minutes: 8,
-    gist: 'A complete first adventure, “Last Ferry to Hollowmere”: five scenes, one gentle fight, about two and a half hours.',
+    gist: 'A complete first adventure to run, called Last Ferry to Hollowmere. Five scenes and one easy fight, about two and a half hours.',
     blocks: [
       {
         tryIt: {
           kind: 'starter',
           label: 'Load the adventure into Augury',
-          note: 'Puts the people, places and plot lines on the Story screen, with the five scenes as ideas. Press “It happened” on each scene as you run it.',
+          note: 'Puts the people, places and plot lines on the Story screen, with the five scenes saved as ideas. Press It happened on each scene as you run it.',
         },
       },
-      { h: 'Before the night' },
+      { h: 'What you need' },
       {
         list: [
-          'Three to five players, and about two and a half hours.',
-          'A level 1 character for each player (see “What is on a character sheet”).',
+          'Three to five players and about two and a half hours.',
+          'A level 1 character for each player. The lesson on character sheets says where to get them.',
           'Dice, or Augury’s roller on Ctrl+K.',
-          'Ten minutes at the start for the chat in “Before the first session”.',
+          'Ten minutes at the start for the chat from Before the first session.',
         ],
       },
-      { h: 'What is really going on' },
+      { h: 'What’s going on' },
       {
-        p: 'Hollowmere is a fishing town on a lake nobody has found the bottom of. Long ago a bell was sunk in it to keep something asleep. **The Lantern Guild**, the town’s moneylenders, have worked out that the bell is valuable and are quietly bringing in diving gear by night. **Mirna Vale**, the ferrywoman, has a younger brother, **Tam**, who the Guild is holding over a debt. **Old Sefa**, a net-mender, remembers the stories. **Captain Orsk** of the toll garrison is paid to look away. The players know none of this at the start. By the end of the night they should know there is something under the lake, that the Guild is after it, and that Mirna needs help.',
+        p: 'Hollowmere is a fishing town on a very deep lake. A long time ago somebody sank a bell in that lake to keep something asleep. The Lantern Guild, who are the local moneylenders, have worked out that the bell’s down there and worth a fortune, and they’ve been bringing in diving gear at night. Mirna Vale runs the ferry. Her younger brother Tam owes the Guild money and they’re holding him. Old Sefa mends nets and remembers the old stories about the bell. Captain Orsk commands the garrison and is being paid not to notice any of this.',
+      },
+      {
+        p: 'The players start out knowing none of it. By the end of the night they should have worked out that there’s something under the lake, that the Guild’s after it, and that Mirna needs help.',
       },
       { h: 'Scene 1. The ferry' },
       {
+        title: 'Read this out',
         box: [
-          'Read aloud: “It is the last ferry of the day, and the fog has come down so thick you cannot see the shore you left. The ferrywoman poles in silence. Then something bumps the hull from below, slow and heavy, and from deep under the water comes one low note, like a bell.”',
-          'Ask each player to describe their character in a sentence, and what they do when the note sounds. There is no danger here. This scene exists so everyone gets to speak. When they land, Mirna waves away their coins: “No fare tonight. You heard it too.”',
+          '“It’s the last ferry of the day, and the fog’s come down so thick you can’t see the shore you left. The ferrywoman poles in silence. Then something bumps the hull from underneath, slow and heavy, and from a long way down comes a single low note, like a bell.”',
+          'Go round and ask each player to describe their character in a sentence, and what they do when they hear the note. Nothing here can hurt them. The scene’s there so that everyone has said something in the first five minutes. When they land, Mirna won’t take their money. “No fare tonight. You heard it too.”',
         ],
-        title: 'Start with something happening',
       },
       { h: 'Scene 2. The net sheds' },
       {
-        p: 'Hollowmere is shuttered against the fog, but an old woman is mending nets by lamplight. This is a talking scene. Old Sefa wants company and a hot drink. If the players are kind to her, she tells them freely: there was a bell tower once, before the water rose, and when the bell rings “the lake gives back what it took”. If they are rude, ask for a Charisma check, DC 10, and she tells them half. Either way she mentions strangers unloading at the old pier after dark.',
+        p: 'The town’s shut up against the fog, but there’s an old woman mending nets by lamplight. This one’s a conversation. Old Sefa would like some company and a hot drink, and if the players are decent to her she’ll tell them that there used to be a bell tower before the water rose, and that when the bell rings “the lake gives back what it took”. If they’re rude, ask for a Charisma check against DC 10 and give them half of it if they fail. Whatever happens, she mentions strangers unloading at the old pier after dark.',
       },
       { h: 'Scene 3. The old pier' },
       {
-        p: 'Three smugglers are unloading crates by lantern light. The players can deal with this however they like, and you should let them:',
+        p: 'Three smugglers are unloading crates by lantern light. How the party deals with them is up to the players, so go with whatever they come up with.',
       },
       {
-        list: [
-          '**Sneak up:** a Dexterity (Stealth) check from the noisiest character against DC 10.',
-          '**Talk or bluff:** a Charisma check, DC 12. The smugglers are hired hands who do not want trouble.',
-          '**Fight:** three bandits. Load it below, then press “Run this fight”. If two of them drop, the third runs for the boat. If a character drops, the smugglers grab one crate and flee.',
-        ],
+        p: 'If they sneak up, whoever’s noisiest makes a Dexterity (Stealth) check against DC 10. If they try talking or bluffing, that’s a Charisma check against DC 12, and bear in mind these are hired hands who’d much prefer not to get hurt. If it comes to a fight, it’s three bandits, and you can load it with the button below and press Run this fight. Once two of them are down, the last one makes a run for the boat. If one of the characters goes down, the smugglers grab a crate and leave.',
       },
       {
         tryIt: {
@@ -829,47 +819,47 @@ export const LESSONS: Lesson[] = [
           level: 1,
           groups: [{ monsterId: 'bandit', count: 3 }],
           label: 'Load the pier fight',
-          note: 'Four level 1 characters against three bandits. The simulator calls it Easy. Change the party on that screen to match your players.',
+          note: 'Four level 1 characters against three bandits. The simulator rates it Easy. Change the party on that screen to match your actual players.',
         },
       },
       {
-        p: 'Whatever happens, they get a look in a crate: diving helmets, coils of chain, and a lantern stamped into every lid. That is the Guild’s mark, and anyone in town can tell them so.',
+        p: 'However it goes, make sure they get a look inside a crate. It’s diving helmets and coils of chain, and there’s a lantern stamped on every lid. Anyone in town can tell them that’s the Guild’s mark.',
       },
-      { h: 'Scene 4. Mirna’s ask' },
+      { h: 'Scene 4. Mirna asks for help' },
       {
-        p: 'Mirna finds them afterwards. Her brother Tam borrowed from the Guild and could not pay, and three weeks ago he stopped coming home. She cannot pay them. She asks anyway. Let the players answer in character. Whatever they say, write it down: a promise is a [[loose-end|loose end]], and a refusal is a [[choice]].',
+        p: 'Mirna comes and finds them afterwards. Her brother Tam borrowed from the Guild, couldn’t pay it back, and hasn’t been home in three weeks. She can’t pay the party anything and she asks anyway. Let the players answer in character, and write down what they say. If they promise to help, that’s a [[loose-end|loose end]]. If they turn her down, that’s a [[choice]].',
       },
       { h: 'Scene 5. The toll' },
       {
+        title: 'Read this out',
         box: [
-          'Read aloud: “Before anyone can say more, it comes again. Not a note this time. A full toll, rolling up from under the black water, and every dog in Hollowmere starts to howl.”',
-          'Stop there. Say “and that is where we end tonight”, and ask what they want to do next time.',
+          '“Before anyone can say anything else, it comes again. A full toll this time, rolling up from under the black water, and every dog in Hollowmere starts howling.”',
+          'Stop there. Tell them that’s where you’re ending tonight, and ask what they want to do next time.',
         ],
-        title: 'End on a question',
       },
       { h: 'If it goes sideways' },
       {
         table: {
           head: ['If they', 'Then'],
           rows: [
-            ['Skip the net sheds', 'Mirna tells them about the pier herself on the walk into town.'],
-            ['Ignore the pier', 'The smugglers come past them, carrying a crate, and one drops it.'],
-            ['Want to leave town', 'There is no ferry until morning, and the fog is too thick for the road. Be honest that tonight’s adventure is here.'],
-            ['Attack someone friendly', 'Ask “are you sure?” once. Then let it happen, and let the town remember.'],
-            ['Finish early', 'End early. A short good session beats a padded one.'],
+            ['Skip the net sheds', 'Mirna tells them about the pier herself as she walks them into town.'],
+            ['Ignore the pier', 'The smugglers come past carrying a crate, and one of them drops it.'],
+            ['Want to leave town', 'There’s no ferry till morning and the fog’s too thick for the road. It’s fine to tell them straight that tonight’s adventure is here.'],
+            ['Attack someone friendly', 'Ask if they’re sure, once. Then let it happen, and have the town remember it.'],
+            ['Finish early', 'Finish early. A short session that went well is better than one you padded out.'],
           ],
         },
       },
       { h: 'Afterwards' },
       {
         steps: [
-          'On the Story screen, add a line for anything that happened that was not one of the scenes.',
-          'Open the thread “The bell under the lake” and fill one segment of its clock. It tolled.',
-          'Read “What next”, and press “Start session 2” when you next sit down.',
+          'On the Story screen, add a line for anything that happened outside the scenes.',
+          'Open the thread The bell under the lake and fill in one segment of its clock, because it tolled.',
+          'Have a read of What next. Press Start session 2 when you next sit down to play.',
         ],
       },
       {
-        p: 'To see where this story could be three sessions from now, load the example campaign from the lesson on threads and clocks. Then make it your own.',
+        p: 'If you’d like to see where this could be a few sessions on, load the example campaign from the lesson on threads and clocks. After that it’s yours to do what you like with.',
       },
     ],
   },

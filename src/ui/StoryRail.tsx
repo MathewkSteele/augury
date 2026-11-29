@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react';
-import { addEntity, addThread, countFor, lastSeen, patchEntity, patchThread, removeEntity, removeThread } from '../story/campaign';
+import { addEntity, addThread, countFor, lastSeen, patchEntity, patchThread, removeEntity, removeThread, tickThread } from '../story/campaign';
 import { useStory } from '../story/store';
 import { ENTITY_KINDS, STANCES, type Campaign, type Entity, type EntityKind, type Thread } from '../story/types';
+import { ClockDial } from './icons';
 import { Term } from './Term';
 
 const CLOCK_SIZES = [0, 4, 6, 8];
@@ -78,6 +79,12 @@ function ThreadEditor({ t }: { t: Thread }) {
         </div>
       </div>
       {t.clock > 0 && (
+        <div className="lf">
+          <span>Segments filled · click one to set it</span>
+          <Clock t={t} />
+        </div>
+      )}
+      {t.clock > 0 && (
         <label className="lf">
           <span>When the clock fills</span>
           <input className="field" value={t.strikes} placeholder="What happens" onChange={(e) => patch({ strikes: e.target.value })} />
@@ -104,6 +111,8 @@ function ThreadEditor({ t }: { t: Thread }) {
 function ThreadRow({ t, c, seen }: { t: Thread; c: Campaign; seen: Map<string, number> }) {
   const on = useStory((s) => s.focus?.type === 'thread' && s.focus.id === t.id);
   const setFocus = useStory((s) => s.setFocus);
+  const update = useStory((s) => s.update);
+  const tick = (id: string) => update((x) => tickThread(x, id));
   const n = countFor(c, t.id);
   return (
     <div className={`rail-item${on ? ' on' : ''}${t.open ? '' : ' closed'}`}>
@@ -111,7 +120,17 @@ function ThreadRow({ t, c, seen }: { t: Thread; c: Campaign; seen: Map<string, n
         {t.title}
       </button>
       <div className="rail-meta">
-        {t.clock > 0 && <Clock t={t} />}
+        {t.clock > 0 && (
+          <button
+            className="dial-btn"
+            disabled={t.filled >= t.clock}
+            aria-label={`Clock: ${t.filled} of ${t.clock} filled. ${t.filled >= t.clock ? 'It’s full.' : 'Fill the next segment.'}`}
+            title={t.filled >= t.clock ? `Full${t.strikes ? `: ${t.strikes}` : ''}` : `${t.filled} of ${t.clock}. Click to fill the next segment.`}
+            onClick={() => tick(t.id)}
+          >
+            <ClockDial filled={t.filled} of={t.clock} />
+          </button>
+        )}
         <span className="hint">
           {t.open ? '' : 'Resolved · '}
           {n === 0 ? 'no points yet' : `${n} ${n === 1 ? 'point' : 'points'} · last in session ${seen.get(t.id) ?? t.since}`}
@@ -139,7 +158,7 @@ export function ThreadsPanel() {
       {!c.threads.length && (
         <p className="hint" style={{ marginBottom: 10 }}>
           A thread is a plot line you want to keep hold of. Add one here, or type <b>#name</b> in a point. Give it a clock when
-          something is counting down.
+          something’s counting down.
         </p>
       )}
       {open.map((t) => (
@@ -203,12 +222,12 @@ function EntityEditor({ e }: { e: Entity }) {
           <span>
             <Term id="want">Wants</Term>
           </span>
-          <input className="field" value={e.wants} placeholder="What they are after" onChange={(ev) => patch({ wants: ev.target.value })} />
+          <input className="field" value={e.wants} placeholder="What they’re after" onChange={(ev) => patch({ wants: ev.target.value })} />
         </label>
       )}
       <label className="lf">
         <span>
-          <Term id="secret">Secret</Term> · what the party does not know
+          <Term id="secret">Secret</Term> · what the party doesn’t know
         </span>
         <textarea className="field" rows={2} value={e.secret} onChange={(ev) => patch({ secret: ev.target.value })} />
       </label>
@@ -280,7 +299,7 @@ export function CastPanel() {
       </h2>
       {!c.entities.length && (
         <p className="hint" style={{ marginBottom: 10 }}>
-          Everyone and everything worth remembering. Type <b>@name</b> in a point and they are added here; fill in what they want
+          Everyone and everything worth remembering. Type <b>@name</b> in a point and they’re added here. Fill in what they want
           afterwards.
         </p>
       )}
