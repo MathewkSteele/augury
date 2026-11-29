@@ -1,0 +1,535 @@
+import { useMemo, useRef, useState } from 'react';
+import {
+  canStartSession,
+  editPoint,
+  emptyCampaign,
+  happened,
+  isEmpty,
+  isOpen,
+  lastSeen,
+  patchPoint,
+  readCampaign,
+  readPrefix,
+  removePoint,
+  startSession,
+} from '../story/campaign';
+import { exampleCampaign } from '../story/example';
+import { toMarkdown } from '../story/recap';
+import { useStory } from '../story/store';
+import { complete, completionAt, link, plain, segments, toRaw } from '../story/text';
+import { KIND_LABEL, OPEN_KINDS, POINT_KINDS, type Campaign, type Point, type PointKind } from '../story/types';
+import { NextPanel, RecapPanel } from './StoryNext';
+import { PartnerPanel } from './StoryPartner';
+import { CastPanel, ThreadsPanel } from './StoryRail';
+
+/** The box you type into while the game is running. Enter adds the point. */
+function Capture() {
+  const c = useStory((s) => s.campaign);
+  const addPoint = useStory((s) => s.addPoint);
+  const [raw, setRaw] = useState('');
+  const [caret, setCaret] = useState(0);
+  const [kind, setKind] = useState<PointKind>('beat');
+  const [pick, setPick] = useState(0);
+  const [closed, setClosed] = useState(false);
+  const input = useRef<HTMLInputElement>(null);
+
+  const seen = useMemo(() => lastSeen(c), [c]);
+  const comp = closed ? null : completionAt(raw, caret, c, seen);
+  const read = readPrefix(raw, kind);
+  const fresh = useMemo(() => link(read.raw, c), [read.raw, c]);
+  const added = [
+    ...fresh.newEntities.map((e) => e.name),
+    ...fresh.newThreads.map((t) => `the thread “${t.title}”`),
+  ];
+
+  const choose = (name: string) => {
+    if (!comp) return;
+    const done = complete(raw, caret, comp, name);
+    setRaw(done.raw);
+    setCaret(done.caret);
+    setPick(0);
+    requestAnimationFrame(() => {
+      input.current?.focus();
+      input.current?.setSelectionRange(done.caret, done.caret);
+    });
+  };
+
+  const submit = () => {
+    if (!raw.trim()) return;
+    addPoint(raw, kind);
+    setRaw('');
+    setCaret(0);
+    setKind('beat');
+  };
+
+  return (
+    <div className="capture">
+      <div className="capture-box">
+        <input
+          ref={input}
+          className="capture-input"
+          placeholder="What just happened?"
+          aria-label="Add a point to the story"
+          aria-autocomplete="list"
+          autoComplete="off"
+          value={raw}
+          onChange={(e) => {
+            setRaw(e.target.value);
+            setCaret(e.target.selectionStart ?? e.target.value.length);
+            setClosed(false);
+            setPick(0);
+          }}
+          onSelect={(e) => setCaret(e.currentTarget.selectionStart ?? raw.length)}
+          onKeyDown={(e) => {
+            if (comp) {
+              if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+                e.preventDefault();
+                const n = comp.options.length;
+                setPick((p) => (p + (e.key === 'ArrowDown' ? 1 : n - 1)) % n);
+                return;
+              }
+              if (e.key === 'Enter' || e.key === 'Tab') {
+                e.preventDefault();
+                choose(comp.options[Math.min(pick, comp.options.length - 1)]);
+                return;
+              }
+              if (e.key === 'Escape') {
+                setClosed(true);
+                return;
+              }
+            }
+            if (e.key === 'Enter') submit();
+          }}
+        />
+        {comp && (
+          <div className="complete" role="listbox" aria-label={comp.sigil === '@' ? 'People and places' : 'Threads'}>
+            {comp.options.map((name, i) => (
+              <button
+                key={name}
+                role="option"
+                aria-selected={i === pick}
+                className={`complete-item${i === pick ? ' active' : ''}`}
+                onMouseEnter={() => setPick(i)}
+                onMouseDown={(e) => {
+                  e.preventDefault();
+                  choose(name);
+                }}
+              >
+                <span className="sigil">{comp.sigil}</span>
+                {name}
+              </button>
+            ))}
+            <div className="complete-foot">Enter or Tab to pick · Esc to keep typing a new name</div>
+          </div>
+        )}
+      </div>
+      <div className="kinds" role="group" aria-label="Kind of point">
+        {POINT_KINDS.map((k) => (
+          <button key={k.id} className={`chip${read.kind === k.id ? ' on' : ''}`} aria-pressed={read.kind === k.id} title={k.hint} onClick={() => setKind(k.id)}>
+            {k.label}
+          </button>
+        ))}
+        <button className="btn small primary" style={{ marginLeft: 'auto' }} disabled={!raw.trim()} onClick={submit}>
+          Add <kbd>Enter</kbd>
+        </button>
+      </div>
+      <p className="hint capture-hint" aria-live="polite">
+        {added.length ? (
+          <>
+            New: <b>{added.join(', ')}</b>. Added when you press Enter.
+          </>
+        ) : (
+          <>
+            <b>@name</b> tags a person or place · <b>#thread</b> ties it to a plot line · start with <b>?</b> for a loose end or <b>!</b> for a choice
+          </>
+        )}
+      </p>
+    </div>
+  );
+}
+
+function PointText({ p, c }: { p: Point; c: Campaign }) {
+  const setFocus = useStory((s) => s.setFocus);
+  return (
+    <>
+      {segments(p.text, c).map((s, i) =>
+        s.type === 'text' || !s.known ? (
+          <span key={i}>{s.value}</span>
+        ) : (
+          <button key={i} className={`mention ${s.type}`} title="Show only the points about this" onClick={() => setFocus({ type: s.type, id: s.id })}>
+            {s.type === 'thread' ? `#${s.value}` : s.value}
+          </button>
+        ),
+      )}
+    </>
+  );
+}
+
+function PointRow({ p, c }: { p: Point; c: Campaign }) {
+  const update = useStory((s) => s.update);
+  const [draft, setDraft] = useState<string | null>(null);
+  const obligation = OPEN_KINDS.includes(p.kind);
+
+  if (draft !== null) {
+    const save = () => {
+      update((x) => editPoint(x, p.id, draft));
+      setDraft(null);
+    };
+    return (
+      <li className="pt editing">
+        <select className="field" aria-label="Kind" value={p.kind} onChange={(e) => update((x) => patchPoint(x, p.id, { kind: e.target.value as PointKind }))}>
+          {POINT_KINDS.map((k) => (
+            <option key={k.id} value={k.id}>
+              {k.label}
+            </option>
+          ))}
+        </select>
+        <input
+          className="field"
+          aria-label="Edit this point"
+          autoFocus
+          value={draft}
+          onChange={(e) => setDraft(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') save();
+            else if (e.key === 'Escape') setDraft(null);
+          }}
+        />
+        <div className="pt-ops">
+          <button className="btn small" onClick={save}>
+            Save
+          </button>
+          <button className="btn small ghost" onClick={() => setDraft(null)}>
+            Cancel
+          </button>
+        </div>
+      </li>
+    );
+  }
+
+  return (
+    <li className={`pt k-${p.kind}${p.settled ? ' settled' : ''}`}>
+      <div className="pt-kind">
+        {p.kind !== 'beat' && <span>{KIND_LABEL[p.kind]}</span>}
+        {obligation && <span className={p.settled ? 'pt-done' : 'pt-open'}>{p.settled ? 'settled' : 'open'}</span>}
+      </div>
+      <div className="pt-text">
+        <PointText p={p} c={c} />
+      </div>
+      <div className="pt-ops">
+        {obligation && (
+          <button className="btn small ghost" onClick={() => update((x) => patchPoint(x, p.id, { settled: !p.settled }))}>
+            {p.settled ? 'Reopen' : p.kind === 'choice' ? 'Paid off' : 'Settled'}
+          </button>
+        )}
+        {p.kind === 'idea' && (
+          <button
+            className="btn small ghost"
+            title="Move it into the story, as the latest thing in the current session"
+            onClick={() => update((x) => happened(x, p.id), 'Moved an idea into the story')}
+          >
+            It happened
+          </button>
+        )}
+        <button className="btn small ghost" onClick={() => setDraft(toRaw(p.text, c))}>
+          Edit
+        </button>
+        <button className="x" aria-label="Delete this point" title="Delete" onClick={() => update((x) => removePoint(x, p.id), 'Deleted a point')}>
+          ×
+        </button>
+      </div>
+    </li>
+  );
+}
+
+function slug(name: string): string {
+  return (
+    name
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '')
+      .slice(0, 40) || 'campaign'
+  );
+}
+
+/** Backup, restore, export and the example campaign. */
+function CampaignMenu({ say }: { say: (text: string) => void }) {
+  const c = useStory((s) => s.campaign);
+  const update = useStory((s) => s.update);
+  const [open, setOpen] = useState(false);
+  const file = useRef<HTMLInputElement>(null);
+  const run = (fn: () => void) => () => {
+    setOpen(false);
+    fn();
+  };
+
+  const save = () => {
+    const body = JSON.stringify({ app: 'augury', version: 1, saved: new Date().toISOString(), campaign: c }, null, 2);
+    const url = URL.createObjectURL(new Blob([body], { type: 'application/json' }));
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${slug(c.name)}-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    say('Backup file saved to your downloads.');
+  };
+
+  const load = async (f: File) => {
+    try {
+      const next = readCampaign(JSON.parse(await f.text()));
+      if (!next) return say('That file is not an Augury campaign backup.');
+      const ok =
+        isEmpty(c) ||
+        window.confirm(`Replace “${c.name}” with “${next.name}” (${next.points.length} points)? You can undo this straight afterwards.`);
+      if (!ok) return;
+      update(() => next, 'Opened a backup');
+      say(`Opened “${next.name}”.`);
+    } catch {
+      say('That file could not be read as a backup.');
+    }
+  };
+
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(toMarkdown(c));
+      say('Copied the whole campaign as Markdown. It includes your secrets.');
+    } catch {
+      say('Could not reach the clipboard.');
+    }
+  };
+
+  const replace = (next: () => Campaign, question: string, label: string) => {
+    if (!isEmpty(c) && !window.confirm(question)) return;
+    update(next, label);
+  };
+
+  return (
+    <div className="pop">
+      <button className="btn small" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen(!open)}>
+        Campaign ▾
+      </button>
+      {open && (
+        <>
+          <div className="pop-back" onClick={() => setOpen(false)} />
+          <div className="pop-menu list" role="menu">
+            <button role="menuitem" className="menu-item" onClick={run(save)}>
+              Save a backup file
+            </button>
+            <button role="menuitem" className="menu-item" onClick={run(() => file.current?.click())}>
+              Open a backup file…
+            </button>
+            <button role="menuitem" className="menu-item" onClick={run(copy)}>
+              Copy everything as Markdown
+            </button>
+            <div className="sep" />
+            <button
+              role="menuitem"
+              className="menu-item"
+              onClick={run(() =>
+                replace(() => exampleCampaign(), `Replace “${c.name}” with the example campaign? You can undo this straight afterwards.`, 'Loaded the example'),
+              )}
+            >
+              Load the example campaign
+            </button>
+            <button
+              role="menuitem"
+              className="menu-item"
+              onClick={run(() => replace(() => emptyCampaign(), `Clear “${c.name}” and start empty? You can undo this straight afterwards.`, 'Cleared the campaign'))}
+            >
+              Start an empty campaign
+            </button>
+          </div>
+        </>
+      )}
+      <input
+        ref={file}
+        type="file"
+        accept="application/json,.json"
+        hidden
+        onChange={(e) => {
+          const f = e.target.files?.[0];
+          e.target.value = '';
+          if (f) void load(f);
+        }}
+      />
+    </div>
+  );
+}
+
+function when(started: number): string {
+  return started ? new Date(started).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }) : '';
+}
+
+export function StoryView() {
+  const c = useStory((s) => s.campaign);
+  const focus = useStory((s) => s.focus);
+  const setFocus = useStory((s) => s.setFocus);
+  const update = useStory((s) => s.update);
+  const undoLabel = useStory((s) => (s.before ? s.undoLabel : ''));
+  const undo = useStory((s) => s.undo);
+  const dismissUndo = useStory((s) => s.dismissUndo);
+  const [query, setQuery] = useState('');
+  const [openOnly, setOpenOnly] = useState(false);
+  const [status, setStatus] = useState('');
+  const timer = useRef(0);
+
+  const say = (text: string) => {
+    setStatus(text);
+    window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => setStatus(''), 6000);
+  };
+
+  const focused =
+    focus?.type === 'thread'
+      ? c.threads.find((t) => t.id === focus.id)?.title
+      : focus
+        ? c.entities.find((e) => e.id === focus.id)?.name
+        : undefined;
+
+  const shown = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return c.points.filter(
+      (p) =>
+        (!focus || (focus.type === 'thread' ? p.threads : p.cast).includes(focus.id)) &&
+        (!openOnly || isOpen(p)) &&
+        (!q || plain(p.text, c).toLowerCase().includes(q)),
+    );
+  }, [c, focus, openOnly, query]);
+
+  const filtered = !!focus || openOnly || !!query.trim();
+  const openCount = c.points.filter(isOpen).length;
+  const sessions = [...c.sessions].reverse();
+  const ideas = shown.filter((p) => p.kind === 'idea').reverse();
+
+  return (
+    <main className="story">
+      <div className="story-rail">
+        <ThreadsPanel />
+        <CastPanel />
+      </div>
+
+      <section className="panel chronicle">
+        <div className="chron-head">
+          <input
+            className="campaign-name"
+            aria-label="Campaign name"
+            value={c.name}
+            placeholder="Name this campaign"
+            onChange={(e) => update((x) => ({ ...x, name: e.target.value.slice(0, 120) }))}
+          />
+          <button
+            className="btn small"
+            disabled={!canStartSession(c)}
+            title={canStartSession(c) ? undefined : `Nothing is written in session ${c.session} yet`}
+            onClick={() => update((x) => startSession(x))}
+          >
+            Start session {c.session + 1}
+          </button>
+          <CampaignMenu say={say} />
+        </div>
+
+        {undoLabel && (
+          <div className="undo" role="status">
+            <span>{undoLabel}.</span>
+            <button className="btn small" onClick={undo}>
+              Undo
+            </button>
+            <button className="x" aria-label="Dismiss" onClick={dismissUndo}>
+              ×
+            </button>
+          </div>
+        )}
+        {status && (
+          <p className="hint status" role="status">
+            {status}
+          </p>
+        )}
+
+        <Capture />
+
+        {isEmpty(c) ? (
+          <div className="empty">
+            <h3>The story starts here</h3>
+            <p>
+              Type what happens as it happens, one line at a time. Augury keeps the threads, the people and the promises, and tells
+              you what is overdue before the next session.
+            </p>
+            <button className="btn" style={{ marginTop: 14 }} onClick={() => update(() => exampleCampaign(), 'Loaded the example')}>
+              Look at an example campaign
+            </button>
+          </div>
+        ) : (
+          <>
+            <div className="filters">
+              <input className="field" placeholder="Search the story" aria-label="Search the story" value={query} onChange={(e) => setQuery(e.target.value)} />
+              <button className={`chip${openOnly ? ' on' : ''}`} aria-pressed={openOnly} onClick={() => setOpenOnly(!openOnly)}>
+                Open only · {openCount}
+              </button>
+              {focus && focused && (
+                <button className="chip on" onClick={() => setFocus(null)} title="Show everything again">
+                  Only: {focused} ×
+                </button>
+              )}
+            </div>
+
+            {filtered && shown.length === 0 && <p className="hint" style={{ marginTop: 14 }}>No points match.</p>}
+
+            {ideas.length > 0 && (
+              <div className="sess ideas">
+                <div className="sess-head">
+                  <h3>Ideas</h3>
+                  <span className="hint">
+                    not part of the story yet · {ideas.length} {ideas.length === 1 ? 'idea' : 'ideas'}
+                  </span>
+                </div>
+                <ul className="pts">
+                  {ideas.map((p) => (
+                    <PointRow key={p.id} p={p} c={c} />
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            {sessions.map((s) => {
+              const of = shown.filter((p) => p.session === s.n && p.kind !== 'idea').reverse();
+              const current = s.n === c.session;
+              if (!of.length && (filtered || !current)) return null;
+              return (
+                <div className="sess" key={s.n}>
+                  <div className="sess-head">
+                    <h3>Session {s.n}</h3>
+                    <span className="hint">
+                      {[when(s.started), current ? 'in play' : '', of.length ? `${of.length} ${of.length === 1 ? 'point' : 'points'}` : ''].filter(Boolean).join(' · ')}
+                    </span>
+                  </div>
+                  {of.length === 0 ? (
+                    <p className="hint" style={{ padding: '10px 0' }}>
+                      Nothing yet this session.
+                    </p>
+                  ) : (
+                    <ul className="pts">
+                      {of.map((p) => (
+                        <PointRow key={p.id} p={p} c={c} />
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              );
+            })}
+          </>
+        )}
+
+        <p className="hint saved">
+          Saved in this browser only. Clearing the browser's site data erases it, so save a backup file from the Campaign menu now and
+          then. Nothing leaves this computer unless you ask the story partner something.
+        </p>
+      </section>
+
+      <div className="story-next">
+        <PartnerPanel />
+        <NextPanel />
+        <RecapPanel />
+      </div>
+    </main>
+  );
+}

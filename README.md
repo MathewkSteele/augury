@@ -1,11 +1,40 @@
 # Augury
 
-A DM command deck for 5e. Its trick: it plays your encounter out a few thousand
-times before you run it and tells you what actually tends to happen, instead of
-trusting the XP budget.
+A dungeon master's companion for 5e. You type what happens as it happens; it
+keeps the threads, the people and the promises, and tells you what is overdue
+before the next session. It also plays an encounter out a few thousand times
+before you run it, and runs the initiative order at the table.
 
 ## What it does
 
+- **Tell the story.** The first screen. Type a point and press Enter: "The party
+  spared @Grik at the mill. #[The Black Hand]". `@name` tags a person, place,
+  faction or thing and `#thread` ties the point to a plot line; both are created
+  the first time you type them, and renaming one renames it everywhere.
+  - A point is a beat, a choice, a clue, a loose end, a reward, or a "meanwhile"
+    (something that happened off screen). Choices and loose ends stay open until
+    you mark them paid off. Start a line with `!` or `?` to make one.
+  - A thread can carry a countdown clock ("the ritual completes") that you tick.
+  - People and factions have a one-line description, what they want, a secret,
+    and how they stand toward the party.
+  - **What next** lists what you set up and have not paid off: a clock about to
+    strike, open loose ends and choices, threads and people that have gone
+    quiet, secrets no clue points at. **A twist** shuffles your own cast and
+    threads into a complication.
+  - **Last time** is a recap of any session to read to the players, with
+    off-screen notes left out unless you ask for them.
+  - An **idea** is a point that has not happened yet. Ideas sit in their own
+    list above the sessions, stay out of recaps and out of "what next", and
+    move into the current session when you press "It happened".
+  - **Story partner** (optional, off until you give it a key). Claude reads the
+    campaign and answers from it: what could happen next, how a loose end could
+    come due, how to play a character, a recap in prose, or anything you type.
+    Each suggested line has a Keep button that saves it as an idea. See "The
+    story partner" below for what it sends and what it costs.
+  - `Ctrl+K`, then `note the mill burned down`, adds a point from any screen.
+    Ending a fight on the table adds a line about it.
+  - The Campaign menu saves and opens backup files and copies the whole
+    campaign as Markdown.
 - **Read the omens.** Build a party and an encounter. Augury simulates the fight
   (initiative, attacks, saves, conditions, death saves, legendary actions, spell
   slots) and reports the odds: party wins, total party kill, who drops, who dies,
@@ -17,18 +46,21 @@ trusting the XP budget.
   monster's turn. Death saves, conditions, concentration checks and legendary
   actions are tracked.
 - **Command bar** (`Ctrl+K` or `/`). Type `2d6+3`, `adv+5`, `4d6kh3`, a monster
-  name, a condition, or `next`.
+  name, a condition, `next`, or `note …` for the story.
 - **Player screen.** A second window for the TV: turn order, and monster health
   as a word ("Bloodied") rather than a number.
 
-Everything is saved in the browser. Nothing leaves the machine.
+Everything is saved in the browser. Nothing leaves the machine unless you set up
+the story partner and ask it something. Saving in the browser also means that
+clearing the browser's site data erases the campaign: save a backup file from
+the Campaign menu now and then.
 
 ## Run it
 
 ```powershell
 npm install
 npm run dev      # http://localhost:5820
-npm test         # engine, class kits, the SRD import, and every monster through the simulator
+npm test         # the story rules, engine, class kits, the SRD import, and every monster through the simulator
 npm run typecheck
 npm run import-srd   # rebuild the monster list from vendor/5e-database (add -- --all to list warnings)
 ```
@@ -50,6 +82,61 @@ All 334 monster records of the SRD 5.1, from the open
 - The other 261 are used as imported. Their stat block says so, and lists in the SRD's own
   words everything the importer could not turn into something the simulator plays:
   grapples and swallows, charms, curses, auras, anything that depends on movement.
+
+## What the story screen does not do
+
+- "What next" and twists do not write the story. "What next" is a fixed set of
+  rules read off your own notes (the app lists them under "How this list is
+  worked out"), and a twist is a random draw from your own cast and threads.
+  Neither uses AI. The story partner is the only part that does, and it is
+  optional.
+- It only knows what you typed. A thread nobody tagged looks quiet even if the
+  whole session was about it.
+- One campaign at a time. To switch, save a backup file and open another.
+- Undo covers the last deletion or replacement only, and does not survive a
+  reload.
+
+## The story partner
+
+An optional panel on the Story screen that asks Claude about your campaign. It
+uses the official Anthropic SDK from the browser with **your own API key**;
+there is no server in between.
+
+- **Setting it up.** Press "Set up" in the panel and paste a key. Keys are made
+  at https://platform.claude.com/settings/keys. That is Anthropic's developer
+  console: it bills separately from a Claude subscription and needs credit on
+  it.
+- **What is sent.** On each ask: the instructions in `src/story/ai/brief.ts`,
+  your campaign written out as text (threads and their truths, people and their
+  secrets, every point, your ideas, and the "what next" list), and the last few
+  questions and answers in the panel. Nothing is sent at any other time.
+  Campaigns over 300 points send the latest 300 in full plus whatever is still
+  open from earlier, and the panel says so.
+- **What it costs.** Each ask is billed to your key. The panel shows the tokens
+  used after every answer and an estimate in cents. The estimate uses list
+  prices typed into `src/story/ai/client.ts` in November 2026, so treat it as a
+  guide; Anthropic's console has the real figure. One answer is capped at
+  16,000 output tokens.
+- **Which model.** Claude Fable 5.2 by default, Anthropic's most capable and
+  its most expensive. The settings also offer Opus 5.5 (half the price), Sonnet
+  5.5 and Haiku 5.5. Every model is asked at `medium` effort, the level meant
+  for interactive work.
+- **Where the key is kept.** In this browser's `localStorage` under
+  `augury-ai`, not encrypted. It is not in backup files or the Markdown export.
+  Anyone who can use the browser profile can read it. "Forget the key" removes
+  it.
+- **If Claude declines a question.** For every model except Haiku, the request
+  opts in to Anthropic's server-side fallback, so a declined ask may be answered
+  by another model. The panel names the model when that happens.
+- **What it is told to do.** Propose, not decide; build on what is already in
+  your notes; say when something is its own invention; keep "truth", "secret"
+  and off-screen notes out of anything meant for the players. Its answers are
+  suggestions. Nothing enters the story unless you keep it, and a kept line is
+  an idea until you say it happened.
+
+The tests run the real SDK against a stand-in for the network: the request it
+builds, a streamed answer, a mid-answer fallback, a refusal, and each kind of
+error.
 
 ## How honest is the simulator?
 
@@ -76,6 +163,8 @@ The big ones:
 
 | Path | What |
 | --- | --- |
+| `src/story/` | The campaign: points, threads, people (`campaign.ts`), the `@`/`#` text (`text.ts`), "what next" and twists (`next.ts`), recap and export (`recap.ts`). No UI imports. |
+| `src/story/ai/` | The story partner: what Claude is told (`brief.ts`), the API call (`client.ts`), the key and the conversation (`partner.ts`). |
 | `src/engine/` | Dice, rules tables, and the simulator (`sim.ts`). No UI imports. |
 | `src/data/bestiary.ts` | 73 monsters built by hand, checked against the SRD by the tests. |
 | `src/data/srd/` | The importer (`convert.ts`), its spell list, and the cross-check. |
@@ -84,7 +173,8 @@ The big ones:
 | `scripts/import-srd.mjs` | Runs the importer. |
 | `src/data/kits.ts` | The twelve classes as level-scaled stat blocks. |
 | `src/ui/` | React screens. |
-| `src/store.ts` | App state, saved to `localStorage`. |
+| `src/store.ts` | Party, encounter and fight state, saved to `localStorage` (`augury`). |
+| `src/story/store.ts` | The campaign, saved separately (`augury-story`). |
 
 ## Toolchain note
 

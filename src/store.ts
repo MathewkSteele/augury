@@ -112,8 +112,10 @@ function newMonster(monsterId: string, name: string, init: number, rollHp: boole
   };
 }
 
+export type Tab = 'story' | 'plan' | 'table';
+
 interface State {
-  tab: 'plan' | 'table';
+  tab: Tab;
   party: PcSpec[];
   condition: PartyCondition;
   groups: Group[];
@@ -124,7 +126,7 @@ interface State {
   selectedId: string | null;
   log: LogEntry[];
 
-  setTab: (tab: 'plan' | 'table') => void;
+  setTab: (tab: Tab) => void;
   addPc: (klass: ClassId) => void;
   updatePc: (id: string, patch: Partial<PcSpec>) => void;
   removePc: (id: string) => void;
@@ -172,7 +174,7 @@ export const useStore = create<State>()(
       };
 
       return {
-        tab: 'plan',
+        tab: 'story',
         party: STARTER,
         condition: 'fresh',
         groups: [{ monsterId: 'goblin', count: 4 }],
@@ -414,7 +416,9 @@ export const useStore = create<State>()(
     },
     {
       name: 'augury',
-      version: 1,
+      version: 2,
+      // Version 2 added the Story screen and opens on it. Everything else carries over.
+      migrate: (saved, version) => (version < 2 && saved && typeof saved === 'object' ? { ...saved, tab: 'story' } : saved),
       partialize: (s) => ({
         tab: s.tab,
         party: s.party,

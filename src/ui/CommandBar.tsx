@@ -4,8 +4,20 @@ import { describeRoll, isDice, roll } from '../engine/dice';
 import { tableRng } from '../engine/rng';
 import { crLabel } from '../engine/rules';
 import { CONDITION_IDS } from '../engine/types';
-import { newLogId, useStore } from '../store';
+import { newLogId, useStore, type Tab } from '../store';
+import { readPrefix } from '../story/campaign';
+import { useStory } from '../story/store';
+import { preview } from '../story/text';
+import { KIND_LABEL } from '../story/types';
 import { openPlayerScreen } from './windows';
+
+const GO: [Tab, string][] = [
+  ['story', 'Go to the story'],
+  ['plan', 'Go to the omens'],
+  ['table', 'Go to the table'],
+];
+
+const clip = (s: string, n = 60): string => (s.length > n ? `${s.slice(0, n - 1)}…` : s);
 
 interface Item {
   id: string;
@@ -40,6 +52,7 @@ export function CommandBar({ onClose }: { onClose: () => void }) {
   const [q, setQ] = useState('');
   const [idx, setIdx] = useState(0);
   const [result, setResult] = useState<{ total: number; label: string; detail: string } | null>(null);
+  const [said, setSaid] = useState('');
   const input = useRef<HTMLInputElement>(null);
   const tab = useStore((s) => s.tab);
   const fighting = useStore((s) => !!s.combat);
@@ -48,6 +61,27 @@ export function CommandBar({ onClose }: { onClose: () => void }) {
     const s = useStore.getState;
     const out: Item[] = [];
     const needle = q.trim().toLowerCase();
+
+    // A point for the story, from wherever you are: "note the mill burned down".
+    const story = (typed: string): Item => {
+      const read = readPrefix(typed, 'beat');
+      return {
+        id: 'note',
+        kind: 'Story',
+        label: `Add to the story: “${clip(preview(read.raw, useStory.getState().campaign))}”`,
+        right: read.kind === 'beat' ? undefined : KIND_LABEL[read.kind],
+        run: () => {
+          const st = useStory.getState();
+          st.addPoint(typed);
+          setResult(null);
+          setSaid(`Added to session ${st.campaign.session} of the story.`);
+          setQ('');
+          return true;
+        },
+      };
+    };
+    const noted = /^note\s+(\S.*)$/is.exec(q.trim());
+    if (noted) return [story(noted[1])];
 
     const dice = toDice(q);
     if (dice) {
@@ -59,6 +93,7 @@ export function CommandBar({ onClose }: { onClose: () => void }) {
         run: () => {
           const r = roll(dice.expr, tableRng);
           const detail = describeRoll(r);
+          setSaid('');
           setResult({ total: r.total, label: dice.label, detail });
           s().pushLog([{ id: newLogId(), kind: 'roll', text: dice.label, total: r.total, detail, applied: [] }]);
           input.current?.select();
@@ -73,11 +108,7 @@ export function CommandBar({ onClose }: { onClose: () => void }) {
       commands.push({ id: 'prev', kind: 'Do', label: 'Previous turn', right: 'P', run: () => s().prevTurn() });
     }
     commands.push({ id: 'player', kind: 'Do', label: 'Open the player screen', run: openPlayerScreen });
-    commands.push(
-      tab === 'plan'
-        ? { id: 'table', kind: 'Go', label: 'Go to the table', run: () => s().setTab('table') }
-        : { id: 'plan', kind: 'Go', label: 'Go to the omens', run: () => s().setTab('plan') },
-    );
+    for (const [to, label] of GO) if (to !== tab) commands.push({ id: to, kind: 'Go', label, run: () => s().setTab(to) });
     commands.push({ id: 'clear', kind: 'Do', label: 'Clear the roll log', run: () => s().clearLog() });
     for (const c of commands) if (!needle || c.label.toLowerCase().includes(needle)) out.push(c);
 
@@ -100,6 +131,8 @@ export function CommandBar({ onClose }: { onClose: () => void }) {
       for (const c of CONDITION_IDS) {
         if (c.startsWith(needle)) out.push({ id: `c-${c}`, kind: 'Rule', label: c, def: CONDITIONS[c] });
       }
+      // Anything that is not a roll can also go into the story. It sits last, so it never steals Enter from a match.
+      out.push(story(q));
     }
     return out;
   }, [q, tab, fighting]);
@@ -118,7 +151,7 @@ export function CommandBar({ onClose }: { onClose: () => void }) {
         <input
           ref={input}
           className="cmd-input"
-          placeholder="2d6+3 · adv+5 · goblin · prone · next"
+          placeholder="2d6+3 · adv+5 · goblin · prone · note the mill burned down"
           aria-label="Command"
           value={q}
           onChange={(e) => setQ(e.target.value)}
@@ -133,6 +166,11 @@ export function CommandBar({ onClose }: { onClose: () => void }) {
             } else if (e.key === 'Enter') run(items[idx]);
           }}
         />
+        {said && (
+          <div className="cmd-result" aria-live="polite">
+            <span className="detail">{said}</span>
+          </div>
+        )}
         {result && (
           <div className="cmd-result" aria-live="polite">
             <span className="big">{result.total}</span>

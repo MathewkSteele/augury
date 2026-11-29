@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react';
 import { useStore } from './store';
 import { CommandBar } from './ui/CommandBar';
+import { ErrorBoundary } from './ui/ErrorBoundary';
 import { PlanView } from './ui/PlanView';
 import { PlayerView } from './ui/PlayerView';
+import { StoryView } from './ui/StoryView';
 import { TableView } from './ui/TableView';
 import { openPlayerScreen } from './ui/windows';
 
@@ -54,6 +56,9 @@ export default function App() {
           Augury
         </div>
         <nav className="tabs" role="tablist">
+          <button className="tab" role="tab" aria-selected={tab === 'story'} onClick={() => setTab('story')}>
+            Tell the story
+          </button>
           <button className="tab" role="tab" aria-selected={tab === 'plan'} onClick={() => setTab('plan')}>
             Read the omens
           </button>
@@ -64,7 +69,7 @@ export default function App() {
         </nav>
         <div className="top-actions">
           <button className="btn" onClick={() => setCmd(true)}>
-            Roll or search <kbd>Ctrl K</kbd>
+            Note, roll or search <kbd>Ctrl K</kbd>
           </button>
           <button className="btn ghost" onClick={openPlayerScreen} title="A spoiler-free initiative board for a second screen">
             Player screen
@@ -72,7 +77,9 @@ export default function App() {
         </div>
       </header>
 
-      {tab === 'plan' ? <PlanView /> : <TableView onCommand={() => setCmd(true)} />}
+      <ErrorBoundary resetKey={tab}>
+        {tab === 'story' ? <StoryView /> : tab === 'plan' ? <PlanView /> : <TableView onCommand={() => setCmd(true)} />}
+      </ErrorBoundary>
 
       <footer className="legal">
         Monster and class rules are drawn from the System Reference Document 5.1 by Wizards of the Coast LLC, used under the{' '}
@@ -86,7 +93,11 @@ export default function App() {
         project (MIT License). Augury is an independent tool, not affiliated with or endorsed by Wizards of the Coast.
       </footer>
 
-      {cmd && <CommandBar onClose={() => setCmd(false)} />}
+      {cmd && (
+        <ErrorBoundary resetKey="command">
+          <CommandBar onClose={() => setCmd(false)} />
+        </ErrorBoundary>
+      )}
     </div>
   );
 }

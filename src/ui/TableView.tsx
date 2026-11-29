@@ -6,6 +6,8 @@ import { die, tableRng } from '../engine/rng';
 import { crLabel } from '../engine/rules';
 import { CONDITION_IDS, type CombatantDef } from '../engine/types';
 import { newLogId, useStore, type Combat, type Combatant, type LogEntry } from '../store';
+import { fightLine } from '../story/fight';
+import { useStory } from '../story/store';
 import { rollAction, SAVE_ABBR } from './rolls';
 import { StatBlock } from './StatBlock';
 
@@ -461,7 +463,11 @@ export function TableView({ onCommand }: { onCommand: () => void }) {
           <button
             className="btn small ghost danger"
             onClick={() => {
-              if (window.confirm('End this fight and clear the table?')) act().endCombat();
+              const line = fightLine(combat);
+              const ask = line ? 'End this fight and clear the table? A line about it is added to the story.' : 'End this fight and clear the table?';
+              if (!window.confirm(ask)) return;
+              if (line) useStory.getState().addPoint(line, 'beat');
+              act().endCombat();
             }}
           >
             End the fight
