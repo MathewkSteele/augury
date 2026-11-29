@@ -90,6 +90,17 @@ describe('how Claude Code is started', () => {
     expect(args.join(' ')).not.toContain('notes');
   });
 
+  it('asks for structured output only when there is a schema', () => {
+    expect(args).not.toContain('--json-schema');
+    const schema = { type: 'object', properties: { a: { type: 'string' } } };
+    const withSchema = buildArgs({ model: 'm', effort: 'low', system: ['I'], schema });
+    expect(withSchema[withSchema.indexOf('--json-schema') + 1]).toBe(JSON.stringify(schema));
+    expect(readBody(body({ schema }))).toMatchObject({ schema });
+    expect(readBody(body({ long: true }))).toMatchObject({ long: true });
+    expect(typeof readBody(body({ schema: [] }))).toBe('string');
+    expect(typeof readBody(body({ schema: { big: 'x'.repeat(9000) } }))).toBe('string');
+  });
+
   it('sends the notes and the conversation as what is typed in', () => {
     const one = buildPrompt({ system: ['I', 'THE NOTES'], messages: [{ role: 'user', text: 'Q1' }] });
     expect(one).toBe("THE NOTES\n\nThe DM's new message, which is the one to answer:\n\nQ1");
@@ -145,6 +156,16 @@ describe('reading Claude Code’s output', () => {
     expect(fail('The model claude-fable-5-2 is not available for your plan')).toMatchObject({ kind: 'model' });
     expect(fail('Something odd')).toMatchObject({ kind: 'failed', message: 'Something odd' });
     expect(run([{ type: 'result', subtype: 'error_during_execution', is_error: false }])[0]).toMatchObject({ t: 'error' });
+  });
+
+  it('passes on a structured answer as the whole answer', () => {
+    const events = run([
+      { type: 'stream_event', event: { type: 'content_block_delta', delta: { type: 'input_json_delta', partial_json: '{"ti' } } },
+      { type: 'stream_event', event: { type: 'content_block_delta', delta: { type: 'input_json_delta', partial_json: 'tle":"X"}' } } },
+      { type: 'result', subtype: 'success', is_error: false, result: '{"title":"X"}', structured_output: { title: 'X' }, usage: {} },
+    ]);
+    expect(events.map((e) => e.t)).toEqual(['text', 'text', 'final', 'done']);
+    expect(events[2]).toEqual({ t: 'final', text: '{"title":"X"}' });
   });
 
   it('ignores what it doesn’t know', () => {

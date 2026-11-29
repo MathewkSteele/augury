@@ -67,6 +67,14 @@ export function KindIcon({ kind }: { kind: PointKind }) {
   );
 }
 
+export function D20Icon() {
+  return (
+    <svg width="17" height="17" viewBox="0 0 20 20" aria-hidden {...line}>
+      <path d="M10 1.8 17.4 6v8L10 18.2 2.6 14V6ZM10 1.8v4.6M2.6 6l7.4.4 7.4-.4M10 6.4 5.2 14h9.6Z" />
+    </svg>
+  );
+}
+
 export function Quill() {
   return (
     <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden {...line}>

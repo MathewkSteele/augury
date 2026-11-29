@@ -65,7 +65,7 @@ describe('what the partner is told', () => {
   });
 
   it('lists ideas apart from what happened, and passes on what is overdue', () => {
-    const [before, after] = brief.text.split('IDEAS THE DM HAS NOTED AND NOT USED');
+    const [before, after] = brief.text.split('IDEAS AND PLANNED SCENES THAT HAVEN’T HAPPENED YET');
     expect(after).toContain('@[Captain Orsk] offers to forget the debt house break-in');
     expect(before).not.toContain('offers to forget');
     expect(brief.text).toContain("WHAT THE APP'S OWN RULES FLAG AS OVERDUE");

@@ -33,6 +33,8 @@ export interface BridgeOptions {
   cwd?: string;
   /** how long one question may take, in ms */
   timeoutMs?: number;
+  /** how long a long job, such as planning a whole campaign, may take, in ms */
+  longTimeoutMs?: number;
 }
 
 export interface AskBody {
@@ -40,17 +42,25 @@ export interface AskBody {
   effort: string;
   system: string[];
   messages: { role: 'user' | 'assistant'; text: string }[];
+  /** a JSON Schema the answer has to fit; Claude Code then returns structured output */
+  schema?: Record<string, unknown>;
+  /** a long job, allowed more time */
+  long?: boolean;
 }
 
 /** What goes back to the browser, one JSON object per line. */
 export type BridgeEvent =
   | { t: 'text'; text: string }
+  /** the whole answer, replacing whatever text came before; sent when the answer had to fit a schema */
+  | { t: 'final'; text: string }
   | { t: 'done'; usage: { input: number; output: number; cacheRead: number; cacheWrite: number }; stop: string | null; model: string }
   | { t: 'error'; kind: 'login' | 'limit' | 'model' | 'missing' | 'failed'; message: string };
 
 export const MAX_BODY = 2_000_000;
 /** The first system block goes on the command line, and Windows allows about 32,000 characters there. */
-export const MAX_INSTRUCTIONS = 24_000;
+export const MAX_INSTRUCTIONS = 20_000;
+/** The schema goes on the command line too. */
+export const MAX_SCHEMA = 8_000;
 const HOST = /^(localhost|127\.0\.0\.1|\[::1\])(:\d{1,5})?$/;
 const EFFORTS = new Set(['low', 'medium', 'high', 'xhigh', 'max']);
 
@@ -81,12 +91,19 @@ export function readBody(raw: unknown): AskBody | string {
     messages.push({ role: m.role, text: m.text });
   }
   if (messages[messages.length - 1].role !== 'user') return 'The last message has to be the question.';
-  return { model: b.model, effort, system, messages };
+  const out: AskBody = { model: b.model, effort, system, messages };
+  if (b.schema !== undefined) {
+    if (!b.schema || typeof b.schema !== 'object' || Array.isArray(b.schema)) return 'The schema isn’t valid.';
+    if (JSON.stringify(b.schema).length > MAX_SCHEMA) return 'The schema is too long.';
+    out.schema = b.schema as Record<string, unknown>;
+  }
+  if (b.long === true) out.long = true;
+  return out;
 }
 
 /** The command line. Everything that could let Claude Code touch anything is switched off. */
-export function buildArgs(body: Pick<AskBody, 'model' | 'effort' | 'system'>): string[] {
-  return [
+export function buildArgs(body: Pick<AskBody, 'model' | 'effort' | 'system' | 'schema'>): string[] {
+  const args = [
     '-p',
     '--output-format',
     'stream-json',
@@ -106,6 +123,8 @@ export function buildArgs(body: Pick<AskBody, 'model' | 'effort' | 'system'>): s
     '--system-prompt',
     body.system[0],
   ];
+  if (body.schema) args.push('--json-schema', JSON.stringify(body.schema));
+  return args;
 }
 
 /**
@@ -152,13 +171,25 @@ export function translator() {
       sawText = true;
       return [{ t: 'text', text }];
     }
+    // With a schema, the answer arrives as the input to Claude Code's structured-output tool.
+    // Passing it along as text lets the page show that something is happening.
+    if (e.type === 'stream_event' && e.event?.type === 'content_block_delta' && e.event.delta?.type === 'input_json_delta') {
+      const text = String(e.event.delta.partial_json ?? '');
+      if (!text) return [];
+      sawText = true;
+      return [{ t: 'text', text }];
+    }
     if (e.type !== 'result') return [];
     if (e.is_error || (typeof e.subtype === 'string' && e.subtype !== 'success')) {
       return [failure(String(e.result ?? e.subtype ?? 'Claude Code reported an error.').slice(0, 600))];
     }
     const out: BridgeEvent[] = [];
-    // If no streamed text arrived, the whole answer is still here.
-    if (!sawText && typeof e.result === 'string' && e.result) out.push({ t: 'text', text: e.result });
+    if (e.structured_output !== undefined && e.structured_output !== null) {
+      out.push({ t: 'final', text: JSON.stringify(e.structured_output) });
+    } else if (!sawText && typeof e.result === 'string' && e.result) {
+      // If no streamed text arrived, the whole answer is still here.
+      out.push({ t: 'text', text: e.result });
+    }
     const u = e.usage ?? {};
     out.push({
       t: 'done',
@@ -202,6 +233,7 @@ export function createBridge(options: BridgeOptions = {}) {
   const prefix = options.prefixArgs ?? [];
   const cwd = options.cwd ?? join(tmpdir(), 'augury-claude');
   const timeoutMs = options.timeoutMs ?? 5 * 60_000;
+  const longTimeoutMs = options.longTimeoutMs ?? 15 * 60_000;
   let busy = false;
   let cached: { at: number; value: Status } | null = null;
 
@@ -301,7 +333,7 @@ export function createBridge(options: BridgeOptions = {}) {
     const timer = setTimeout(() => {
       stop(child);
       finish({ t: 'error', kind: 'failed', message: 'Claude Code took too long, so Augury stopped it.' });
-    }, timeoutMs);
+    }, body.long ? longTimeoutMs : timeoutMs);
     res.on('close', () => {
       if (!finished) {
         finished = true;

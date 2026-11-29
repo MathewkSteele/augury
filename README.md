@@ -54,6 +54,36 @@ Also on this screen:
 - The Campaign menu saves and opens backup files, and copies the whole campaign
   as Markdown.
 
+#### Planning a whole campaign
+
+Press Plan a campaign on the Story screen and Claude writes one for you. You can
+say what it's about in a line (or leave that empty), pick a feel, a length (about
+3, 6 or 10 sessions), how many players and the starting level. A campaign takes
+a few minutes to write; the first real one, six sessions long, took about three
+and a quarter.
+
+What you get: a pitch to read to the players, what's really going on (for you
+only), the threads with their truths and clocks, a cast of people, places,
+factions and things with wants and secrets, and every session laid out as three
+to six scenes. Opening scenes and big reveals come with a few sentences to read
+out. Fights come with monsters from Augury's list and a Check this fight button.
+
+You can look the plan over before it goes in. It keeps everything you've already
+written: a person or thread you added only gets its blanks filled in, and
+anything that's happened stays as it is. Planning again replaces the scenes from
+the last plan that haven't happened yet, but not your own ideas.
+
+Claude picks the monsters, but it's bad at judging how dangerous a fight is. In
+the first real campaign it planned, two of seven fights would have killed a
+level 1 or 2 party about half the time, and the final fight was a walkover. So
+Augury runs every planned fight through the simulator and resizes it: ordinary
+fights end up no harder than Medium, and the last session's fights end up
+between Medium and Hard. Each fight shows its rating, and a note says when it was
+resized. A scene's text can still mention someone who was taken out of the
+fight, so read the fights before you run them.
+
+Planning uses the same route as the story partner (Claude Code or an API key).
+
 ### Plan a fight
 
 You pick a party and some monsters, and Augury plays the fight out a few
@@ -69,6 +99,14 @@ rounds, recharge rolls, death saves, conditions and concentration.
 
 There's also a player screen for a second monitor. It shows the turn order and
 how hurt the monsters look, without giving away their numbers.
+
+### Dice
+
+The Dice button at the top opens a tray. There are one-click buttons for a d20,
+and for a d20 with advantage or disadvantage. Or you can build a roll: click a
+die to add it, right-click to take one away, and set a bonus. It shows every die,
+greys out the one advantage throws away, and keeps the last few rolls. Rolls also
+go into the Rolls list on Run a fight.
 
 ### Ctrl+K
 
@@ -232,8 +270,8 @@ depends on movement.
 | Path | What |
 | --- | --- |
 | `src/learn/` | The course (`lessons.ts`), the glossary (`glossary.ts`), the first adventure (`starter.ts`), and reading progress (`store.ts`). |
-| `src/story/` | The campaign: points, threads and people (`campaign.ts`), the `@`/`#` text (`text.ts`), what next and twists (`next.ts`), recap and export (`recap.ts`). No UI imports. |
-| `src/story/ai/` | The story partner: what Claude is told (`brief.ts`), the API call and the Claude Code call (`client.ts`), the settings and the conversation (`partner.ts`). |
+| `src/story/` | The campaign: points, threads and people (`campaign.ts`), the `@`/`#` text (`text.ts`), what next and twists (`next.ts`), recap and export (`recap.ts`), campaign plans (`plan.ts`), and resizing planned fights (`tune.ts`). |
+| `src/story/ai/` | The story partner: what Claude is told (`brief.ts`), the API call and the Claude Code call (`client.ts`), the settings and the conversation (`partner.ts`), the campaign planner (`planner.ts`). |
 | `server/` | The Claude Code helper the dev server runs (`claudeCode.ts`), and the fake `claude` its tests use. |
 | `src/engine/` | Dice, rules tables, and the simulator (`sim.ts`). No UI imports. |
 | `src/data/bestiary.ts` | 73 monsters built by hand, checked against the SRD by the tests. |
@@ -242,7 +280,7 @@ depends on movement.
 | `vendor/5e-database/` | The source data, as downloaded. |
 | `scripts/import-srd.mjs` | Runs the importer. |
 | `src/data/kits.ts` | The twelve classes as level-scaled stat blocks. |
-| `src/ui/` | React screens. `icons.tsx` holds the line drawings. |
+| `src/ui/` | React screens. `icons.tsx` holds the line drawings, `DiceTray.tsx` the dice. |
 | `src/styles.css`, `src/gilding.css` | The first has layout, colours and type. The second has the fantasy look (frames, gilding, parchment) and loads after it. |
 | `src/store.ts` | Party, encounter and fight state, saved to `localStorage` (`augury`). |
 | `src/story/store.ts` | The campaign, saved separately (`augury-story`). |

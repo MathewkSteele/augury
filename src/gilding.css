@@ -1702,3 +1702,458 @@ button.act:hover {
     grid-template-columns: 1fr;
   }
 }
+
+/* ---------- the dice tray ---------- */
+
+.dice-btn svg {
+  color: var(--gold);
+}
+
+.btn.dice-btn.on {
+  border-color: var(--gold);
+  box-shadow: 0 0 16px rgba(217, 178, 95, 0.3);
+}
+
+.tray {
+  position: fixed;
+  top: 62px;
+  right: 14px;
+  bottom: 14px;
+  z-index: 40;
+  width: min(380px, calc(100vw - 28px));
+  overflow: auto;
+  padding: 16px 18px 18px;
+  border: 1px solid var(--gold-deep);
+  border-radius: 6px;
+  background: linear-gradient(180deg, #1f1a2b, #121018);
+  box-shadow:
+    0 24px 60px rgba(0, 0, 0, 0.75),
+    0 0 50px rgba(217, 178, 95, 0.1);
+  animation: tray-in 0.18s ease-out;
+}
+
+@keyframes tray-in {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+}
+
+.tray-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.tray-head h2 {
+  font: 700 22px/1 var(--display);
+  letter-spacing: 0.06em;
+  color: var(--gold-bright);
+}
+
+.tray-quick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+
+.tray-dice {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin: 8px 0 12px;
+}
+
+.die {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 8px 4px 6px;
+  border: 1px solid var(--line-strong);
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--gold);
+  transition: border-color 0.12s, box-shadow 0.12s, transform 0.08s;
+}
+
+.die:hover {
+  border-color: var(--gold);
+  box-shadow: 0 0 14px rgba(217, 178, 95, 0.25);
+}
+
+.die:active {
+  transform: scale(0.94);
+}
+
+.die.on {
+  border-color: var(--gold);
+  background: linear-gradient(180deg, rgba(217, 178, 95, 0.2), rgba(217, 178, 95, 0.05));
+}
+
+.die-name {
+  font: 700 15px/1 var(--font);
+  letter-spacing: 0.02em;
+  color: var(--ink);
+}
+
+.die-count {
+  position: absolute;
+  top: -7px;
+  right: -7px;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 5px;
+  display: grid;
+  place-items: center;
+  border-radius: 11px;
+  background: var(--gold);
+  color: var(--accent-ink);
+  font: 700 12px/1 var(--font);
+  box-shadow: 0 0 10px rgba(217, 178, 95, 0.6);
+}
+
+.tray-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.lf-inline {
+  color: var(--muted);
+  font: 600 11px/1 var(--display);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.tray-row .seg {
+  flex: 1;
+}
+
+.tray-go {
+  display: flex;
+  gap: 8px;
+}
+
+.tray-go .btn.primary {
+  flex: 1;
+  justify-content: center;
+  white-space: normal;
+}
+
+.tray-result {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: 16px;
+  padding: 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: 5px;
+  background: var(--inset);
+}
+
+.tray-result .big {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 76px;
+  height: 84px;
+  background: linear-gradient(160deg, #fff1c6, var(--gold) 48%, #94702a);
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+  color: var(--accent-ink);
+  font: 700 30px/1 var(--display);
+  animation: tumble 0.5s cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+
+.tray-label {
+  font: 400 16px/1.3 var(--book);
+  color: var(--ink);
+}
+
+.tray-faces {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 7px;
+}
+
+.face {
+  min-width: 28px;
+  height: 28px;
+  padding: 0 6px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line-strong);
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.05);
+  font: 700 14px/1 var(--font);
+}
+
+.face.dropped {
+  opacity: 0.4;
+  text-decoration: line-through;
+}
+
+.face.crit {
+  border-color: var(--good);
+  color: #8ff08f;
+  box-shadow: 0 0 9px rgba(12, 163, 12, 0.6);
+}
+
+.face.fumble {
+  border-color: var(--critical);
+  color: #ff9a8a;
+  box-shadow: 0 0 9px rgba(208, 59, 59, 0.6);
+}
+
+.face.flat {
+  border-style: dashed;
+  color: var(--ink-2);
+}
+
+.tray-history {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tray-history li {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 5px 0;
+  border-bottom: 1px solid var(--line);
+  font: 400 15px/1.3 var(--book);
+  color: var(--ink-2);
+}
+
+.tray-history b {
+  font: 700 15px/1.3 var(--display);
+  color: var(--gold-bright);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tray,
+  .tray-result .big {
+    animation: none;
+  }
+}
+
+/* ---------- the campaign plan ---------- */
+
+.planning {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 34px 24px 30px;
+  text-align: center;
+}
+
+.planning-mark {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  border: 2px solid rgba(217, 178, 95, 0.25);
+  border-top-color: var(--gold-bright);
+  box-shadow: 0 0 26px rgba(217, 178, 95, 0.25);
+  animation: turn 1.4s linear infinite;
+}
+
+.planner .body h3 {
+  margin-bottom: 4px;
+}
+
+.plan-title,
+.plan-card-title {
+  font: 700 26px/1.2 var(--display);
+  letter-spacing: 0.03em;
+  color: var(--gold-bright);
+}
+
+.plan-sessions {
+  margin: 4px 0 0;
+  padding-left: 20px;
+}
+
+.plan-sessions li {
+  margin-bottom: 8px;
+}
+
+.plan-sessions li::marker {
+  color: var(--gold);
+}
+
+.plan-sessions b {
+  display: block;
+  font: 700 16px/1.3 var(--book);
+  color: var(--ink);
+}
+
+.plan-sessions span {
+  display: block;
+  font: 400 15.5px/1.45 var(--book);
+  color: var(--ink-2);
+}
+
+.plan-sessions li.now b {
+  color: var(--gold-bright);
+}
+
+.plan-sessions li.past {
+  opacity: 0.55;
+}
+
+.plan-card {
+  margin-top: 18px;
+  padding: 14px 16px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 5px;
+  background: linear-gradient(180deg, rgba(217, 178, 95, 0.08), rgba(217, 178, 95, 0.015));
+}
+
+.plan-card > summary {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.plan-card > summary::-webkit-details-marker {
+  display: none;
+}
+
+.plan-overview {
+  margin-top: 8px;
+  font: 400 16.5px/1.55 var(--book);
+  color: var(--ink);
+}
+
+.plan-act {
+  margin-top: 10px;
+}
+
+.sess.planned > summary {
+  cursor: pointer;
+  list-style: none;
+}
+
+.sess.planned > summary::-webkit-details-marker {
+  display: none;
+}
+
+.sess.planned > summary h3::before {
+  content: '▸';
+}
+
+.sess.planned[open] > summary h3::before {
+  content: '▾';
+}
+
+.plan-summary {
+  margin: 8px 0 2px;
+  font: italic 400 16px/1.5 var(--book);
+  color: var(--ink-2);
+}
+
+.scene {
+  margin-top: 6px;
+}
+
+.scene-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+}
+
+.scene-kind {
+  padding: 1px 8px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  font: 600 10.5px/1.6 var(--display);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.scene-kind.s-fight {
+  border-color: rgba(208, 86, 76, 0.6);
+  color: #f0a296;
+}
+
+.scene-kind.s-choice {
+  border-color: rgba(240, 138, 75, 0.6);
+  color: var(--ember);
+}
+
+.scene-kind.s-talk {
+  color: #c8bdff;
+}
+
+.scene-foes {
+  font: 400 14.5px/1.3 var(--book);
+  color: var(--ink-2);
+}
+
+.scene .say {
+  margin: 8px 0 4px;
+}
+
+.scene .say p {
+  margin: 0;
+  font: italic 400 17px/1.5 var(--book);
+  color: var(--parchment-ink);
+}
+
+.planner .say p {
+  margin: 0;
+  font: italic 400 17px/1.5 var(--book);
+  color: var(--parchment-ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .planning-mark {
+    animation: none;
+  }
+}
+
+.scene-tier {
+  padding: 1px 8px;
+  border-radius: 999px;
+  font: 600 11px/1.6 var(--font);
+  border: 1px solid var(--line-strong);
+}
+
+.scene-tier.t-trivial,
+.scene-tier.t-easy {
+  border-color: rgba(12, 163, 12, 0.6);
+  color: #8fe08f;
+}
+
+.scene-tier.t-medium {
+  border-color: rgba(250, 178, 25, 0.6);
+  color: #ffd47a;
+}
+
+.scene-tier.t-hard {
+  border-color: rgba(236, 131, 90, 0.7);
+  color: #ffb08f;
+}
+
+.scene-tier.t-deadly,
+.scene-tier.t-lethal,
+.scene-tier.t-slaughter {
+  border-color: rgba(208, 59, 59, 0.8);
+  color: #ff9a8a;
+}
+
+.scene-note {
+  margin-top: 4px;
+}

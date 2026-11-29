@@ -7,12 +7,14 @@ import { PlanView } from './ui/PlanView';
 import { PlayerView } from './ui/PlayerView';
 import { StoryView } from './ui/StoryView';
 import { TableView } from './ui/TableView';
-import { ArcaneCircle, Sigil, TabIcon } from './ui/icons';
+import { DiceTray } from './ui/DiceTray';
+import { ArcaneCircle, D20Icon, Sigil, TabIcon } from './ui/icons';
 import { openPlayerScreen } from './ui/windows';
 
 export default function App() {
   const [hash, setHash] = useState(location.hash);
   const [cmd, setCmd] = useState(false);
+  const [dice, setDice] = useState(false);
   const tab = useStore((s) => s.tab);
   const setTab = useStore((s) => s.setTab);
   const fighting = useStore((s) => !!s.combat);
@@ -71,6 +73,10 @@ export default function App() {
           </button>
         </nav>
         <div className="top-actions">
+          <button className={`btn dice-btn${dice ? ' on' : ''}`} aria-pressed={dice} onClick={() => setDice(!dice)}>
+            <D20Icon />
+            Dice
+          </button>
           <button className="btn" onClick={() => setCmd(true)}>
             Roll, look up or note <kbd>Ctrl K</kbd>
           </button>
@@ -103,6 +109,12 @@ export default function App() {
         </a>{' '}
         project (MIT License). Augury is an independent tool, not affiliated with or endorsed by Wizards of the Coast.
       </footer>
+
+      {dice && (
+        <ErrorBoundary resetKey="dice">
+          <DiceTray onClose={() => setDice(false)} />
+        </ErrorBoundary>
+      )}
 
       {cmd && (
         <ErrorBoundary resetKey="command">

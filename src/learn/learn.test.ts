@@ -171,6 +171,18 @@ describe('the first adventure', () => {
     expect(plain(c.points[0].text, c)).toMatch(/^Scene 1, the ferry: .*Mirna Vale takes no fare\.$/);
   });
 
+  it('is laid out as a one-session plan, with the read-aloud text and the fight attached', () => {
+    expect(c.plan).toMatchObject({ title: 'Last Ferry to Hollowmere', startLevel: 1 });
+    expect(c.plan!.sessions).toHaveLength(1);
+    expect(c.points.every((p) => p.plan?.session === 1)).toBe(true);
+    expect(c.points.filter((p) => p.plan?.readAloud)).toHaveLength(2);
+    const fights = c.points.filter((p) => p.plan?.fight);
+    expect(fights).toHaveLength(1);
+    expect(fights[0].plan!.fight).toEqual({ level: 1, groups: [{ monsterId: 'bandit', count: 3 }] });
+    const lesson = lessonText(LESSON_BY_ID.get('first-session')!).join(' ');
+    for (const p of c.points.filter((x) => x.plan?.readAloud)) expect(lesson).toContain(p.plan!.readAloud);
+  });
+
   it('links every name in its scenes to someone already prepared', () => {
     expect(c.points.flatMap((p) => p.cast).every((id) => c.entities.some((e) => e.id === id))).toBe(true);
     expect(c.points.flatMap((p) => p.threads).every((id) => c.threads.some((t) => t.id === id))).toBe(true);

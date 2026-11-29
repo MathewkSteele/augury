@@ -385,6 +385,9 @@ export const LESSONS: Lesson[] = [
       {
         p: 'People and places go in the list on the left of the Story screen, along with what they want and what they’re hiding. Plot lines go in Threads. Scenes you’re expecting go in as [[idea|ideas]], and then during the game you press It happened on each one as the players get to it.',
       },
+      {
+        p: 'If you’d rather not write it all yourself, press Plan a campaign on the Story screen. Claude writes a whole campaign this way, session by session, keeping any people and places you’ve already added, and Augury checks every fight in the simulator before you see it. Read it through before you run it and change whatever you like.',
+      },
       { h: 'Not worth your time' },
       {
         p: 'Maps of places they might never go. Pages of history nobody’s going to ask about. Speeches written out word for word. A decent test is whether the players will only see the thing if they make one specific choice. If so, leave it.',

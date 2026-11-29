@@ -125,10 +125,18 @@ export function campaignBrief(c: Campaign, maxPoints: number = MAX_POINTS): Brie
     for (const p of of) out.push(line(p, c));
   }
 
+  if (c.plan) {
+    const p = c.plan;
+    out.push('', 'THE CAMPAIGN PLAN (what the DM intends; not canon until it happens)');
+    out.push(`Title: ${always(p.title)}. Tone: ${always(p.tone)}. Levels ${p.startLevel} to ${p.endLevel}.`);
+    if (p.overview.trim()) out.push(`What's really going on, DM only: ${always(p.overview)}`);
+    for (const s of p.sessions) out.push(`- Session ${s.n}, ${always(s.title)} (level ${s.level}): ${sentence(always(s.summary))}`);
+  }
+
   const ideas = c.points.filter((p) => !inStory(p));
   if (ideas.length) {
-    out.push('', 'IDEAS THE DM HAS NOTED AND NOT USED');
-    for (const p of ideas) out.push(`- ${sentence(marked(p.text, c))}`);
+    out.push('', 'IDEAS AND PLANNED SCENES THAT HAVEN’T HAPPENED YET');
+    for (const p of ideas) out.push(`- ${p.plan ? `[planned for session ${p.plan.session}] ` : ''}${sentence(marked(p.text, c))}`);
   }
 
   const due = whatNext(c)

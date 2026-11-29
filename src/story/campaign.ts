@@ -4,11 +4,15 @@ import {
   OPEN_KINDS,
   POINT_KINDS,
   STANCES,
+  SCENE_KINDS,
   type Campaign,
+  type CampaignPlan,
   type Entity,
   type EntityKind,
+  type PlannedScene,
   type Point,
   type PointKind,
+  type SceneKind,
   type Stance,
   type Thread,
 } from './types';
@@ -149,7 +153,9 @@ export const inStory = (p: Point): boolean => p.kind !== 'idea';
 export function happened(c: Campaign, id: string, now: number = Date.now()): Campaign {
   const p = c.points.find((x) => x.id === id);
   if (!p || p.kind !== 'idea') return c;
-  return { ...c, points: [...c.points.filter((x) => x.id !== id), { ...p, kind: 'beat', session: c.session, at: now }] };
+  // Once it's happened it's part of the story, and the planning notes have done their job.
+  const { plan: _plan, ...rest } = p;
+  return { ...c, points: [...c.points.filter((x) => x.id !== id), { ...rest, kind: 'beat', session: c.session, at: now }] };
 }
 
 /** A new session starts only once something has happened in the current one. */
@@ -255,6 +261,8 @@ export function readCampaign(data: unknown): Campaign | null {
       cast: list(p.cast).filter((x): x is string => typeof x === 'string' && entityIds.has(x)),
     };
     if (OPEN_KINDS.includes(kind) && p.settled === true) point.settled = true;
+    const scene = kind === 'idea' ? readScene(p.plan) : undefined;
+    if (scene) point.plan = scene;
     points.push(point);
   }
 
@@ -267,5 +275,68 @@ export function readCampaign(data: unknown): Campaign | null {
   }
   const sessions = Array.from({ length: session }, (_, i) => ({ n: i + 1, started: given.get(i + 1) ?? 0 }));
 
-  return { name: str(src.name, 120) || 'Untitled campaign', session, sessions, points, threads, entities };
+  const out: Campaign = { name: str(src.name, 120) || 'Untitled campaign', session, sessions, points, threads, entities };
+  const plan = readPlanRecord(src.plan);
+  if (plan) out.plan = plan;
+  return out;
+}
+
+const SCENE_IDS = new Set(SCENE_KINDS.map((k) => k.id));
+
+function readScene(raw: unknown): PlannedScene | undefined {
+  const s = rec(raw);
+  if (!s) return undefined;
+  const scene: PlannedScene = {
+    session: int(s.session, 1, 9999, 1),
+    kind: SCENE_IDS.has(s.kind as SceneKind) ? (s.kind as SceneKind) : 'explore',
+    readAloud: str(s.readAloud, 2000),
+  };
+  const f = rec(s.fight);
+  if (f) {
+    const groups = list(f.groups)
+      .map(rec)
+      .filter((g): g is Record<string, unknown> => !!g && typeof g.monsterId === 'string' && /^[a-z0-9-]{1,60}$/.test(g.monsterId))
+      .map((g) => ({ monsterId: g.monsterId as string, count: int(g.count, 1, 40, 1) }))
+      .slice(0, 8);
+    if (groups.length) {
+      scene.fight = { level: int(f.level, 1, 20, 1), groups };
+      const tier = str(f.tier, 20);
+      const note = str(f.note, 300);
+      if (tier) scene.fight.tier = tier;
+      if (note) scene.fight.note = note;
+    }
+  }
+  return scene;
+}
+
+function readPlanRecord(raw: unknown): CampaignPlan | undefined {
+  const p = rec(raw);
+  if (!p) return undefined;
+  const acts = list(p.acts)
+    .map(rec)
+    .filter((a): a is Record<string, unknown> => !!a)
+    .slice(0, 12)
+    .map((a) => ({ title: str(a.title, 120), summary: str(a.summary, 2000) }));
+  const sessions = list(p.sessions)
+    .map(rec)
+    .filter((s): s is Record<string, unknown> => !!s)
+    .slice(0, 60)
+    .map((s) => ({
+      n: int(s.n, 1, 9999, 1),
+      act: int(s.act, 1, 12, 1),
+      title: str(s.title, 120),
+      summary: str(s.summary, 2000),
+      level: int(s.level, 1, 20, 1),
+    }));
+  return {
+    title: str(p.title, 120),
+    pitch: str(p.pitch, 3000),
+    overview: str(p.overview, 6000),
+    tone: str(p.tone, 200),
+    startLevel: int(p.startLevel, 1, 20, 1),
+    endLevel: int(p.endLevel, 1, 20, 1),
+    acts,
+    sessions,
+    made: int(p.made, 0, 8.64e15, 0),
+  };
 }

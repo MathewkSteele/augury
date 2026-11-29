@@ -105,6 +105,10 @@ export interface AskParams {
   /** called with the whole answer so far each time more of it arrives */
   onText: (soFar: string) => void;
   signal?: AbortSignal;
+  /** a JSON Schema the answer has to fit; the reply's text is then that JSON */
+  schema?: Record<string, unknown>;
+  /** a ceiling on output tokens other than the usual one */
+  maxTokens?: number;
   /** tests only: stand in for the network */
   fetch?: typeof fetch;
   /** tests only: do not wait and retry */
@@ -127,9 +131,9 @@ export async function askClaude(p: AskParams): Promise<Reply> {
     const stream = client.beta.messages.stream(
       {
         model: p.model,
-        max_tokens: MAX_TOKENS,
+        max_tokens: p.maxTokens ?? MAX_TOKENS,
         thinking: { type: 'adaptive' },
-        output_config: { effort: EFFORT },
+        output_config: p.schema ? { effort: EFFORT, format: { type: 'json_schema' as const, schema: p.schema } } : { effort: EFFORT },
         // Cache everything up to the newest message, so a follow-up re-reads the notes cheaply.
         cache_control: { type: 'ephemeral' },
         system: p.system.map((text) => ({ type: 'text' as const, text })),
@@ -237,6 +241,10 @@ export interface AskViaClaudeCodeParams {
   messages: { role: 'user' | 'assistant'; text: string }[];
   onText: (soFar: string) => void;
   signal?: AbortSignal;
+  /** a JSON Schema the answer has to fit; the reply's text is then that JSON */
+  schema?: Record<string, unknown>;
+  /** a long job, which the helper allows more time */
+  long?: boolean;
   /** tests only */
   fetch?: typeof fetch;
 }
@@ -253,7 +261,14 @@ export async function askViaClaudeCode(p: AskViaClaudeCodeParams): Promise<Reply
       method: 'POST',
       // The custom header is what the helper checks to be sure the request came from this page.
       headers: { 'content-type': 'application/json', 'x-augury': '1' },
-      body: JSON.stringify({ model: p.model, effort: EFFORT, system: p.system, messages: p.messages }),
+      body: JSON.stringify({
+        model: p.model,
+        effort: EFFORT,
+        system: p.system,
+        messages: p.messages,
+        ...(p.schema ? { schema: p.schema } : {}),
+        ...(p.long ? { long: true } : {}),
+      }),
       signal: p.signal,
     });
   } catch (err) {
@@ -284,6 +299,9 @@ export async function askViaClaudeCode(p: AskViaClaudeCodeParams): Promise<Reply
     }
     if (e.t === 'text' && typeof e.text === 'string') {
       soFar += e.text;
+      p.onText(soFar);
+    } else if (e.t === 'final' && typeof e.text === 'string') {
+      soFar = e.text;
       p.onText(soFar);
     } else if (e.t === 'done') {
       const u = (e.usage ?? {}) as Partial<Usage>;

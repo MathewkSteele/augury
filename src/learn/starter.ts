@@ -1,5 +1,5 @@
 import { addPoint } from '../story/campaign';
-import type { Campaign, Entity, Thread } from '../story/types';
+import type { Campaign, Entity, SceneKind, Thread } from '../story/types';
 
 /**
  * "Last Ferry to Hollowmere": a first adventure for a first-time DM, prepared the way the
@@ -35,12 +35,26 @@ const thread = (id: string, title: string, patch: Partial<Thread>): Thread => ({
   ...patch,
 });
 
-const SCENES = [
-  'Scene 1, the ferry: something bumps the hull in the fog, and one low note sounds from under the water. @[Mirna Vale] takes no fare. #[The bell under the lake]',
-  'Scene 2, the net sheds: @[Old Sefa] tells of the bell tower, and of strangers at @[The old pier] after dark. #[The bell under the lake]',
-  'Scene 3, the pier: three smugglers unloading diving gear from crates stamped with a lantern. Fight, sneak or talk. #[Who pays the smugglers]',
-  "Scene 4, the ask: @[Mirna Vale] asks the party to find her brother @[Tam Vale], held by @[The Lantern Guild]. #[Tam's debt]",
-  'Scene 5, the toll: a full toll rolls up from under the lake and every dog in @[Hollowmere] howls. End the session here. #[The bell under the lake]',
+const SCENES: { text: string; kind: SceneKind; readAloud?: string; fight?: boolean }[] = [
+  {
+    text: 'Scene 1, the ferry: something bumps the hull in the fog, and one low note sounds from under the water. @[Mirna Vale] takes no fare. #[The bell under the lake]',
+    kind: 'explore',
+    readAloud:
+      'It’s the last ferry of the day, and the fog’s come down so thick you can’t see the shore you left. The ferrywoman poles in silence. Then something bumps the hull from underneath, slow and heavy, and from a long way down comes a single low note, like a bell.',
+  },
+  { text: 'Scene 2, the net sheds: @[Old Sefa] tells of the bell tower, and of strangers at @[The old pier] after dark. #[The bell under the lake]', kind: 'talk' },
+  {
+    text: 'Scene 3, the pier: three smugglers unloading diving gear from crates stamped with a lantern. Fight, sneak or talk. #[Who pays the smugglers]',
+    kind: 'fight',
+    fight: true,
+  },
+  { text: "Scene 4, the ask: @[Mirna Vale] asks the party to find her brother @[Tam Vale], held by @[The Lantern Guild]. #[Tam's debt]", kind: 'choice' },
+  {
+    text: 'Scene 5, the toll: a full toll rolls up from under the lake and every dog in @[Hollowmere] howls. End the session here. #[The bell under the lake]',
+    kind: 'explore',
+    readAloud:
+      'Before anyone can say anything else, it comes again. A full toll this time, rolling up from under the black water, and every dog in Hollowmere starts howling.',
+  },
 ];
 
 export function starterCampaign(now: number = Date.now()): Campaign {
@@ -97,7 +111,25 @@ export function starterCampaign(now: number = Date.now()): Campaign {
     ],
   };
   SCENES.forEach((scene, i) => {
-    c = addPoint(c, scene, 'idea', now + i, ids);
+    c = addPoint(c, scene.text, 'idea', now + i, ids);
+    const point = c.points[c.points.length - 1];
+    point.plan = { session: 1, kind: scene.kind, readAloud: scene.readAloud ?? '' };
+    if (scene.fight) point.plan.fight = { level: STARTER_FIGHT.level, groups: STARTER_FIGHT.groups.map((g) => ({ ...g })) };
   });
+  // The adventure is a plan of one session, so the Story screen can show the pitch and a new plan
+  // knows to pick up where it leaves off.
+  c.plan = {
+    title: 'Last Ferry to Hollowmere',
+    pitch:
+      'You’ve all taken the last ferry across the lake to Hollowmere, a fishing town where the fog comes in most evenings. Nobody’s quite sure why you came, but you’re about to find a reason to stay.',
+    overview:
+      'A bell was sunk in the lake long ago to keep something asleep. The Lantern Guild has worked out it’s down there and worth a fortune, and is bringing in diving gear at night. Mirna Vale’s brother Tam owes the Guild money and they’re holding him. Captain Orsk is paid to look away. If nobody stops the Guild, they raise the bell, it rings, and the drowned walk ashore.',
+    tone: 'Spooky mystery',
+    startLevel: 1,
+    endLevel: 1,
+    acts: [],
+    sessions: [{ n: 1, act: 1, title: 'Last Ferry to Hollowmere', summary: 'The party arrives, finds the smugglers, and hears the bell.', level: 1 }],
+    made: now,
+  };
   return c;
 }

@@ -29,6 +29,46 @@ export interface Point {
   cast: string[];
   /** choices and loose ends: paid off or tied up */
   settled?: boolean;
+  /** ideas that came from a campaign plan: which session they're for, and how to run them */
+  plan?: PlannedScene;
+}
+
+export type SceneKind = 'talk' | 'explore' | 'fight' | 'choice';
+
+export const SCENE_KINDS: { id: SceneKind; label: string }[] = [
+  { id: 'talk', label: 'Talking' },
+  { id: 'explore', label: 'Exploring' },
+  { id: 'fight', label: 'Fight' },
+  { id: 'choice', label: 'Big choice' },
+];
+
+export interface PlannedScene {
+  /** the session it's planned for */
+  session: number;
+  kind: SceneKind;
+  /** a few sentences to read out, or empty */
+  readAloud: string;
+  /**
+   * The monsters, when it's a fight, and the party level it was planned for. `tier` is the
+   * simulator's verdict when it was checked, and `note` says if Augury resized it.
+   */
+  fight?: { level: number; groups: { monsterId: string; count: number }[]; tier?: string; note?: string };
+}
+
+/** The shape of a whole campaign, as planned. The scenes themselves are idea points. */
+export interface CampaignPlan {
+  title: string;
+  /** a few sentences to read to the players before the first session */
+  pitch: string;
+  /** what's really going on and how it ends if nobody stops it; DM only */
+  overview: string;
+  tone: string;
+  startLevel: number;
+  endLevel: number;
+  acts: { title: string; summary: string }[];
+  sessions: { n: number; act: number; title: string; summary: string; level: number }[];
+  /** when it was planned, epoch ms */
+  made: number;
 }
 
 export interface Thread {
@@ -88,4 +128,6 @@ export interface Campaign {
   points: Point[];
   threads: Thread[];
   entities: Entity[];
+  /** the campaign plan, if one has been made */
+  plan?: CampaignPlan;
 }

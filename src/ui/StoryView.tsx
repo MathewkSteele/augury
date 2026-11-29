@@ -21,6 +21,9 @@ import { KIND_LABEL, OPEN_KINDS, POINT_KINDS, type Campaign, type Point, type Po
 import { NextPanel, RecapPanel } from './StoryNext';
 import { KindIcon, Quill } from './icons';
 import { PartnerPanel } from './StoryPartner';
+import { PlanCard, PlannerModal, SceneExtras } from './StoryPlanner';
+import { usePlanner } from '../story/ai/planner';
+import { scenesBySession } from '../story/plan';
 import { Term } from './Term';
 import { CastPanel, ThreadsPanel } from './StoryRail';
 
@@ -224,6 +227,7 @@ function PointRow({ p, c }: { p: Point; c: Campaign }) {
       </div>
       <div className="pt-text">
         <PointText p={p} c={c} />
+        <SceneExtras p={p} />
       </div>
       <div className="pt-ops">
         {obligation && (
@@ -371,6 +375,7 @@ function when(started: number): string {
 
 export function StoryView() {
   const c = useStory((s) => s.campaign);
+  const openPlanner = usePlanner((s) => s.show);
   const focus = useStory((s) => s.focus);
   const setFocus = useStory((s) => s.setFocus);
   const update = useStory((s) => s.update);
@@ -408,7 +413,11 @@ export function StoryView() {
   const filtered = !!focus || openOnly || !!query.trim();
   const openCount = c.points.filter(isOpen).length;
   const sessions = [...c.sessions].reverse();
-  const ideas = shown.filter((p) => p.kind === 'idea').reverse();
+  const ideas = shown.filter((p) => p.kind === 'idea' && !p.plan).reverse();
+  const shownIds = new Set(shown.map((p) => p.id));
+  const planned = scenesBySession(c)
+    .map((g) => ({ ...g, points: g.points.filter((p) => shownIds.has(p.id)) }))
+    .filter((g) => g.points.length);
 
   return (
     <main className="story">
@@ -433,6 +442,9 @@ export function StoryView() {
             onClick={() => update((x) => startSession(x))}
           >
             Start session {c.session + 1}
+          </button>
+          <button className="btn small" onClick={() => openPlanner(true)}>
+            {c.plan ? 'Plan again' : 'Plan a campaign'}
           </button>
           <CampaignMenu say={say} />
         </div>
@@ -463,9 +475,17 @@ export function StoryView() {
               Type what happens as it happens, a line at a time. Augury keeps track of who’s who and what’s still unresolved, and
               reminds you before the next session.
             </p>
-            <button className="btn" style={{ marginTop: 14 }} onClick={() => update(() => exampleCampaign(), 'Loaded the example')}>
-              Look at an example campaign
-            </button>
+            <div className="row" style={{ marginTop: 14, justifyContent: 'center', flexWrap: 'wrap' }}>
+              <button className="btn primary" onClick={() => openPlanner(true)}>
+                Plan a campaign for me
+              </button>
+              <button className="btn" onClick={() => update(() => exampleCampaign(), 'Loaded the example')}>
+                Look at an example campaign
+              </button>
+            </div>
+            <p className="hint" style={{ marginTop: 10 }}>
+              Want your own people or places in it? Add them on the left first, then plan, and they’ll be written in.
+            </p>
           </div>
         ) : (
           <>
@@ -482,6 +502,32 @@ export function StoryView() {
             </div>
 
             {filtered && shown.length === 0 && <p className="hint" style={{ marginTop: 14 }}>No points match.</p>}
+
+            {!filtered && <PlanCard />}
+
+            {planned.map((g, i) => {
+              const info = c.plan?.sessions.find((s) => s.n === g.session);
+              return (
+                <details className="sess planned" key={`plan-${g.session}`} open={i === 0 || filtered}>
+                  <summary className="sess-head">
+                    <h3>
+                      Session {g.session}
+                      {info?.title ? `: ${info.title}` : ''}
+                    </h3>
+                    <span className="hint">
+                      planned · {g.points.length} {g.points.length === 1 ? 'scene' : 'scenes'}
+                      {info ? ` · level ${info.level}` : ''}
+                    </span>
+                  </summary>
+                  {info?.summary && <p className="plan-summary">{info.summary}</p>}
+                  <ul className="pts">
+                    {g.points.map((p) => (
+                      <PointRow key={p.id} p={p} c={c} />
+                    ))}
+                  </ul>
+                </details>
+              );
+            })}
 
             {ideas.length > 0 && (
               <div className="sess ideas">
@@ -541,6 +587,7 @@ export function StoryView() {
         <NextPanel />
         <RecapPanel />
       </div>
+      <PlannerModal />
     </main>
   );
 }
