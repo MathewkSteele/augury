@@ -123,7 +123,7 @@ describe('finding out whether Claude Code is there', () => {
 
   it('says it isn’t available when there’s no helper, as in a build served as plain files', async () => {
     const missing = (async () => new Response('<html></html>', { status: 404 })) as typeof fetch;
-    expect(await bridgeStatus(missing)).toMatchObject({ available: false, reason: expect.stringContaining('npm run dev') });
+    expect(await bridgeStatus(missing)).toMatchObject({ available: false, reason: expect.stringContaining('shortcut') });
     const html = (async () => new Response('<html>index</html>', { status: 200 })) as typeof fetch;
     expect(await bridgeStatus(html)).toMatchObject({ available: false });
     const down = (async () => {

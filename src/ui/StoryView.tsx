@@ -29,7 +29,7 @@ import { Term } from './Term';
 import { CastPanel, ThreadsPanel } from './StoryRail';
 
 /** The box you type into while the game is running. Enter adds the point. */
-function Capture() {
+export function Capture() {
   const c = useStory((s) => s.campaign);
   const addPoint = useStory((s) => s.addPoint);
   const [raw, setRaw] = useState('');

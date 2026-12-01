@@ -4,6 +4,7 @@ import { startAutosave } from './story/store';
 import { CommandBar } from './ui/CommandBar';
 import { ErrorBoundary } from './ui/ErrorBoundary';
 import { LearnView } from './ui/LearnView';
+import { NightView } from './ui/NightView';
 import { PlanView } from './ui/PlanView';
 import { PlayerView } from './ui/PlayerView';
 import { StoryView } from './ui/StoryView';
@@ -66,6 +67,10 @@ export default function App() {
             <TabIcon tab="story" />
             Story
           </button>
+          <button className="tab" role="tab" aria-selected={tab === 'night'} onClick={() => setTab('night')}>
+            <TabIcon tab="night" />
+            Game night
+          </button>
           <button className="tab" role="tab" aria-selected={tab === 'plan'} onClick={() => setTab('plan')}>
             <TabIcon tab="plan" />
             Plan a fight
@@ -95,6 +100,8 @@ export default function App() {
           <LearnView onCommand={() => setCmd(true)} />
         ) : tab === 'story' ? (
           <StoryView />
+        ) : tab === 'night' ? (
+          <NightView />
         ) : tab === 'plan' ? (
           <PlanView />
         ) : (

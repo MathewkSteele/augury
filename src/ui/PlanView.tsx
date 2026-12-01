@@ -5,7 +5,7 @@ import { expandMonsters, rateByTheBook } from '../engine/encounter';
 import { crLabel } from '../engine/rules';
 import { simulate, type SimSummary } from '../engine/sim';
 import { CLASS_IDS, type ClassId, type MonsterDef, type PartyCondition, type PcSpec } from '../engine/types';
-import { AREA_SHARE, useStore, type Formation } from '../store';
+import { AREA_SHARE, useStore, type Formation, type Tab } from '../store';
 import { StatBlock } from './StatBlock';
 import { Term } from './Term';
 import { Verdict } from './Verdict';
@@ -184,7 +184,8 @@ function PartyPanel() {
   );
 }
 
-function StartDialog({ onClose }: { onClose: () => void }) {
+/** Rolling initiative to start the fight on the table. `returnTo` is where to go when it ends. */
+export function StartDialog({ onClose, returnTo }: { onClose: () => void; returnTo?: Tab }) {
   const party = useStore((s) => s.party);
   const running = useStore((s) => !!s.combat);
   const startCombat = useStore((s) => s.startCombat);
@@ -197,7 +198,7 @@ function StartDialog({ onClose }: { onClose: () => void }) {
       const v = inits[p.id]?.trim();
       if (v && Number.isFinite(Number(v))) pcInit[p.id] = Math.round(Number(v));
     }
-    startCombat({ pcInit, rollHp });
+    startCombat({ pcInit, rollHp, returnTo });
     onClose();
   };
 

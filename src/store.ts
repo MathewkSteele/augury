@@ -112,7 +112,7 @@ function newMonster(monsterId: string, name: string, init: number, rollHp: boole
   };
 }
 
-export type Tab = 'learn' | 'story' | 'plan' | 'table';
+export type Tab = 'learn' | 'story' | 'night' | 'plan' | 'table';
 
 interface State {
   tab: Tab;
@@ -125,6 +125,8 @@ interface State {
   combat: Combat | null;
   selectedId: string | null;
   log: LogEntry[];
+  /** the screen to go back to when the fight ends, when it was started from somewhere else */
+  returnTo: Tab | null;
 
   setTab: (tab: Tab) => void;
   addPc: (klass: ClassId) => void;
@@ -135,12 +137,12 @@ interface State {
   setCount: (monsterId: string, count: number) => void;
   clearEncounter: () => void;
   /** Set up a fight from a lesson: put the party at one level, replace the encounter, and show it. */
-  loadFight: (level: number, groups: Group[]) => void;
+  loadFight: (level: number, groups: Group[], tab?: Tab) => void;
   setRuthless: (on: boolean) => void;
   setFormation: (f: Formation) => void;
   reroll: () => void;
 
-  startCombat: (opts: { pcInit: Record<string, number | undefined>; rollHp: boolean }) => void;
+  startCombat: (opts: { pcInit: Record<string, number | undefined>; rollHp: boolean; returnTo?: Tab }) => void;
   endCombat: () => void;
   nextTurn: () => void;
   prevTurn: () => void;
@@ -186,6 +188,7 @@ export const useStore = create<State>()(
         combat: null,
         selectedId: null,
         log: [],
+        returnTo: null,
 
         setTab: (tab) => set({ tab }),
         addPc: (klass) => {
@@ -215,7 +218,7 @@ export const useStore = create<State>()(
                 : get().groups.map((g) => (g.monsterId === monsterId ? { ...g, count: Math.min(40, count) } : g)),
           }),
         clearEncounter: () => set({ groups: [] }),
-        loadFight: (level, groups) =>
+        loadFight: (level, groups, tab = 'plan') =>
           set({
             party: (get().party.length ? get().party : STARTER).map((p) => ({ ...p, level: Math.max(1, Math.min(20, level)) })),
             groups: groups
@@ -223,13 +226,13 @@ export const useStore = create<State>()(
               .map((g) => ({ monsterId: g.monsterId, count: Math.max(1, Math.min(40, g.count)) })),
             condition: 'fresh',
             ruthless: false,
-            tab: 'plan',
+            tab,
           }),
         setRuthless: (ruthless) => set({ ruthless }),
         setFormation: (formation) => set({ formation }),
         reroll: () => set({ seed: get().seed + 1 }),
 
-        startCombat: ({ pcInit, rollHp }) => {
+        startCombat: ({ pcInit, rollHp, returnTo }) => {
           const { party, groups, condition } = get();
           const byId: Record<string, Combatant> = {};
           for (const pc of party) {
@@ -264,10 +267,14 @@ export const useStore = create<State>()(
             combat: { round: 1, turnId: order[0] ?? null, order, byId },
             selectedId: order[0] ?? null,
             tab: 'table',
+            returnTo: returnTo ?? null,
             log: [note('Initiative rolled. Round 1.'), ...get().log].slice(0, 150),
           });
         },
-        endCombat: () => set({ combat: null, selectedId: null }),
+        endCombat: () => {
+          const back = get().returnTo;
+          set({ combat: null, selectedId: null, returnTo: null, ...(back ? { tab: back } : {}) });
+        },
 
         nextTurn: () => {
           const combat = get().combat;
@@ -443,6 +450,7 @@ export const useStore = create<State>()(
         combat: s.combat,
         selectedId: s.selectedId,
         log: s.log.slice(0, 60),
+        returnTo: s.returnTo,
       }),
     },
   ),

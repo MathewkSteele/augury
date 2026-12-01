@@ -37,6 +37,9 @@ export const DEFAULT_MODEL: ModelId = 'claude-fable-5-2';
  */
 export const EFFORT = 'medium' as const;
 
+/** Effort levels an ask can choose instead. "low" is for quick answers at the table. */
+export type Effort = 'low' | 'medium' | 'high';
+
 export const modelInfo = (id: string): ModelInfo => MODELS.find((m) => m.id === id) ?? MODELS[0];
 
 /**
@@ -109,6 +112,8 @@ export interface AskParams {
   schema?: Record<string, unknown>;
   /** a ceiling on output tokens other than the usual one */
   maxTokens?: number;
+  /** how hard to think, when not the usual `EFFORT` */
+  effort?: Effort;
   /** tests only: stand in for the network */
   fetch?: typeof fetch;
   /** tests only: do not wait and retry */
@@ -133,7 +138,9 @@ export async function askClaude(p: AskParams): Promise<Reply> {
         model: p.model,
         max_tokens: p.maxTokens ?? MAX_TOKENS,
         thinking: { type: 'adaptive' },
-        output_config: p.schema ? { effort: EFFORT, format: { type: 'json_schema' as const, schema: p.schema } } : { effort: EFFORT },
+        output_config: p.schema
+          ? { effort: p.effort ?? EFFORT, format: { type: 'json_schema' as const, schema: p.schema } }
+          : { effort: p.effort ?? EFFORT },
         // Cache everything up to the newest message, so a follow-up re-reads the notes cheaply.
         cache_control: { type: 'ephemeral' },
         system: p.system.map((text) => ({ type: 'text' as const, text })),
@@ -227,7 +234,7 @@ const BRIDGE = '/api/claude';
 export async function bridgeStatus(f: typeof fetch = fetch): Promise<BridgeStatus> {
   try {
     const r = await f(`${BRIDGE}/status`, { headers: { 'x-augury': '1' } });
-    if (!r.ok) return { available: false, reason: 'The app isn’t running with the Claude Code helper. Start it with npm run dev.' };
+    if (!r.ok) return { available: false, reason: 'The app isn’t running with the Claude Code helper. Open Augury from its shortcut, or run npm run dev.' };
     const j = (await r.json()) as BridgeStatus;
     return typeof j.available === 'boolean' ? j : { available: false };
   } catch {
@@ -245,6 +252,8 @@ export interface AskViaClaudeCodeParams {
   schema?: Record<string, unknown>;
   /** a long job, which the helper allows more time */
   long?: boolean;
+  /** how hard to think, when not the usual `EFFORT` */
+  effort?: Effort;
   /** tests only */
   fetch?: typeof fetch;
 }
@@ -263,7 +272,7 @@ export async function askViaClaudeCode(p: AskViaClaudeCodeParams): Promise<Reply
       headers: { 'content-type': 'application/json', 'x-augury': '1' },
       body: JSON.stringify({
         model: p.model,
-        effort: EFFORT,
+        effort: p.effort ?? EFFORT,
         system: p.system,
         messages: p.messages,
         ...(p.schema ? { schema: p.schema } : {}),
@@ -274,7 +283,7 @@ export async function askViaClaudeCode(p: AskViaClaudeCodeParams): Promise<Reply
   } catch (err) {
     if (p.signal?.aborted) throw new PartnerError('stopped', 'Stopped.');
     void err;
-    throw new PartnerError('bridge', 'Couldn’t reach the Claude Code helper. Check that npm run dev is still running.');
+    throw new PartnerError('bridge', 'Couldn’t reach the Claude Code helper. Close Augury and open it again from its shortcut.');
   }
   if (!res.ok || !res.body) {
     let why = '';
@@ -284,7 +293,7 @@ export async function askViaClaudeCode(p: AskViaClaudeCodeParams): Promise<Reply
       /* no detail */
     }
     if (res.status === 429) throw new PartnerError('limit', why || 'Claude Code is still busy with the last question.');
-    throw new PartnerError('bridge', why || 'The Claude Code helper isn’t running. Start the app with npm run dev.');
+    throw new PartnerError('bridge', why || 'The Claude Code helper isn’t running. Close Augury and open it again from its shortcut.');
   }
 
   let soFar = '';

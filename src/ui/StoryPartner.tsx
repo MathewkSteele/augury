@@ -22,7 +22,7 @@ function money(dollars: number): string {
 function bridgeLine(status: BridgeStatus | null, checking: boolean): { ok: boolean; text: string } {
   if (!status) return { ok: false, text: checking ? 'Looking for Claude Code…' : 'Not checked yet.' };
   if (!status.available) {
-    return { ok: false, text: status.reason ?? 'Claude Code isn’t available. Start the app with npm run dev, and make sure Claude Code is installed.' };
+    return { ok: false, text: status.reason ?? 'Claude Code isn’t available. Open Augury from its shortcut, and make sure Claude Code is installed.' };
   }
   if (status.loggedIn === false) return { ok: false, text: 'Claude Code is installed but isn’t signed in. Open a terminal and run claude auth login.' };
   const plan = status.plan ? status.plan[0].toUpperCase() + status.plan.slice(1) : '';
@@ -95,8 +95,8 @@ function Settings() {
               </p>
               <ul className="notes">
                 <li>
-                  Augury asks Claude Code to answer, through the little helper that runs with <b>npm run dev</b>. That means it works on
-                  this computer, while the app is running, and nowhere else.
+                  Augury asks Claude Code to answer, through the little helper that runs with the app on this computer. So it works here,
+                  while Augury is open, and nowhere else.
                 </li>
                 <li>
                   Claude Code runs with every tool switched off and from an empty folder, so it can only send text back. It can’t read or

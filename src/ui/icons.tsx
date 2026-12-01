@@ -28,6 +28,8 @@ const TAB_PATHS: Record<Tab, string> = {
   learn: 'M10 5.4C8.2 4.2 5.8 3.8 3 4.2v10.6c2.8-.4 5.2 0 7 1.2 1.8-1.2 4.2-1.6 7-1.2V4.2c-2.8-.4-5.2 0-7 1.2ZM10 5.4V16',
   // a quill
   story: 'M16.6 3.4C11 3.8 7 7.2 5.6 12.6L4 16.6M6 12.8c3.4.4 6.6-1.2 8.2-4.4M8.6 10.4l5-5',
+  // a candle: the session itself
+  night: 'M10 2.6c1.6 1.8 2.6 3.2 2.6 4.6a2.6 2.6 0 0 1-5.2 0c0-1.4 1-2.8 2.6-4.6ZM7.4 10.4h5.2V17H7.4ZM5 17h10',
   // an eye: reading how the fight will go
   plan: 'M2.8 10s2.6-4.6 7.2-4.6S17.2 10 17.2 10s-2.6 4.6-7.2 4.6S2.8 10 2.8 10ZM10 8.2a1.8 1.8 0 1 0 0 3.6 1.8 1.8 0 0 0 0-3.6Z',
   // crossed swords

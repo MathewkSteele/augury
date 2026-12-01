@@ -2179,3 +2179,370 @@ button.act:hover {
 .hint.saved.warn {
   color: var(--warning);
 }
+
+/* ---------- game night ---------- */
+
+.night {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(320px, 420px);
+  gap: 16px;
+  padding: 16px 20px 24px;
+  align-items: start;
+}
+
+.night-main,
+.night-side {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+@media (max-width: 1000px) {
+  .night {
+    grid-template-columns: 1fr;
+  }
+}
+
+.panel > h2.night-title,
+.night-title {
+  display: block;
+  text-transform: none;
+  padding-bottom: 0;
+  border: 0;
+  border-image: none;
+  margin: 6px 0 2px;
+  font: 700 30px/1.2 var(--display);
+  letter-spacing: 0.03em;
+  color: var(--gold-bright);
+  text-shadow: 0 0 24px rgba(217, 178, 95, 0.3);
+}
+
+.night-summary {
+  margin: 0;
+  font: italic 400 17px/1.45 var(--book);
+  color: var(--ink-2);
+}
+
+.night-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.night-step {
+  min-width: 38px;
+  padding: 4px 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font: 600 13px/1.4 var(--display);
+  cursor: pointer;
+}
+
+.night-step:hover {
+  color: var(--ink);
+  border-color: var(--gold);
+}
+
+.night-step.on {
+  background: var(--accent-wash);
+  border-color: var(--gold);
+  color: var(--gold-bright);
+}
+
+.night-say {
+  margin: 0;
+}
+
+.night-say p {
+  font: italic 400 20px/1.55 var(--book);
+  color: var(--parchment-ink);
+}
+
+.night-say.small p {
+  font-size: 16px;
+}
+
+.night-last summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  cursor: pointer;
+}
+
+.night-last ul,
+.night-written {
+  margin: 10px 0 0;
+  padding-left: 20px;
+  font: 400 16px/1.5 var(--book);
+  color: var(--ink-2);
+}
+
+.night-scene {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.night-scene-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+}
+
+.night-scene-top .spacer {
+  flex: 1;
+}
+
+.night-label {
+  margin-top: 4px;
+  color: var(--muted);
+  font: 600 11px/1.4 var(--display);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.night-text {
+  margin: -6px 0 0;
+  font: 400 18px/1.55 var(--book);
+  color: var(--ink);
+}
+
+.name {
+  font-weight: 700;
+  color: var(--gold-bright);
+}
+
+.name.thread {
+  color: #c8bdff;
+}
+
+.night-fight {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  padding: 12px 14px;
+  border: 1px solid rgba(208, 86, 76, 0.45);
+  border-radius: 8px;
+  background: rgba(208, 86, 76, 0.07);
+}
+
+.night-fight b {
+  margin-right: 10px;
+  font: 600 16px/1.4 var(--book);
+}
+
+.night-cast {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 10px;
+  margin-top: -4px;
+}
+
+.night-who {
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.night-who p {
+  margin: 4px 0 0;
+  font: 400 14.5px/1.45 var(--book);
+  color: var(--ink-2);
+}
+
+.night-who p i {
+  margin-right: 4px;
+  font-style: normal;
+  font: 600 10.5px/1 var(--display);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.night-who .secret {
+  color: #d8cff9;
+}
+
+.night-who-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 8px;
+  font: 700 16px/1.3 var(--display);
+  color: var(--gold-bright);
+}
+
+.night-who-name span {
+  font: 400 12px/1 var(--font);
+  color: var(--muted);
+}
+
+.night-line {
+  font-style: italic !important;
+  color: var(--ink) !important;
+}
+
+.night-threads {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.night-thread {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+}
+
+.night-thread b {
+  color: #c8bdff;
+  font: 600 14px/1.3 var(--book);
+}
+
+.night-scene-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.night-end {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.night-end-box h3 {
+  font: 700 20px/1.3 var(--display);
+  color: var(--gold-bright);
+  margin-bottom: 8px;
+}
+
+.night-ended {
+  text-align: right;
+}
+
+.night-written {
+  list-style: none;
+  padding-left: 0;
+  font-size: 15px;
+}
+
+.night-written li {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  padding: 5px 0;
+  border-top: 1px solid var(--line);
+}
+
+.night-written li:first-child {
+  border-top: 0;
+}
+
+.night-written .kind-icon {
+  flex: none;
+  margin-top: 4px;
+}
+
+.offscript-btns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.offscript-ask {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.offscript-ask .field {
+  flex: 1;
+  min-width: 0;
+}
+
+.offscript-names,
+.offscript-answer {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+
+.offscript-name-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 4px 0 8px;
+}
+
+.chip.static {
+  cursor: default;
+}
+
+.offscript-keep {
+  display: flex;
+  gap: 6px;
+  flex: none;
+}
+
+.quick-dice-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.quick-dice-result {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-top: 10px;
+  animation: rise 0.25s ease-out;
+}
+
+.quick-dice-result span {
+  color: var(--muted);
+  font: 600 12px/1 var(--display);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.quick-dice-result b {
+  font: 700 36px/1 var(--display);
+  color: var(--gold-bright);
+  text-shadow: 0 0 18px rgba(217, 178, 95, 0.35);
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.offscript-answer .xchg-a .item {
+  display: block;
+}
+
+.offscript-answer .offscript-keep {
+  margin-top: 6px;
+}
