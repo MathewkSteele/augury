@@ -69,6 +69,17 @@ export interface CampaignPlan {
   sessions: { n: number; act: number; title: string; summary: string; level: number }[];
   /** when it was planned, epoch ms */
   made: number;
+  /** when it was last bent to fit what happened, epoch ms, and after which session */
+  bent?: { at: number; after: number };
+}
+
+/** A player's character, as the story partner is told about them. */
+export interface PartyMember {
+  name: string;
+  /** who they are and why they're here, in a few sentences */
+  about: string;
+  /** the ready-made character this is, if it is one */
+  hero?: string;
 }
 
 export interface Thread {
@@ -130,4 +141,6 @@ export interface Campaign {
   entities: Entity[];
   /** the campaign plan, if one has been made */
   plan?: CampaignPlan;
+  /** the players' characters, when the DM has said who they are */
+  party?: PartyMember[];
 }

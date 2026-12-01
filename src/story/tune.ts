@@ -3,7 +3,7 @@ import { buildPc } from '../data/kits';
 import { expandMonsters } from '../engine/encounter';
 import { simulate, type Tier } from '../engine/sim';
 import type { ClassId } from '../engine/types';
-import type { DraftScene, PlanDraft } from './plan';
+import type { DraftScene, DraftSession, PlanDraft } from './plan';
 
 /**
  * Claude is good at stories and bad at fight maths. In the first real campaign it planned, two
@@ -75,18 +75,20 @@ export function tuneFight(groups: Groups, level: number, players: number, climax
   return { groups: now, tier, note };
 }
 
-/** Checks and resizes every fight in a plan. The fights in the last session count as the climax. */
+/** Checks and resizes every fight in a list of sessions. The fights in the last one count as the climax. */
+export function tuneSessions(sessions: DraftSession[], players: number): DraftSession[] {
+  const last = sessions.length - 1;
+  return sessions.map((s, i) => ({
+    ...s,
+    scenes: s.scenes.map((sc) => {
+      if (!sc.groups.length) return sc;
+      const t = tuneFight(sc.groups, s.level, players, i === last);
+      return { ...sc, groups: t.groups, tier: t.tier, note: t.note || undefined };
+    }),
+  }));
+}
+
+/** Checks and resizes every fight in a plan. */
 export function tuneDraft(d: PlanDraft, players: number): PlanDraft {
-  const last = d.sessions.length - 1;
-  return {
-    ...d,
-    sessions: d.sessions.map((s, i) => ({
-      ...s,
-      scenes: s.scenes.map((sc) => {
-        if (!sc.groups.length) return sc;
-        const t = tuneFight(sc.groups, s.level, players, i === last);
-        return { ...sc, groups: t.groups, tier: t.tier, note: t.note || undefined };
-      }),
-    })),
-  };
+  return { ...d, sessions: tuneSessions(d.sessions, players) };
 }

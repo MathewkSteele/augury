@@ -148,41 +148,7 @@ export function readPlan(raw: unknown, findMonster: (name: string) => string | n
   }
 
   const startLevel = whole(p.startLevel, 1, 20, 1);
-  const sessions: DraftSession[] = arr(p.sessions)
-    .slice(0, 24)
-    .sort((a, b) => whole(a.number, 0, 999, 0) - whole(b.number, 0, 999, 0))
-    .map((s) => ({
-      act: whole(s.act, 1, 12, 1),
-      title: text(s.title, 100),
-      summary: text(s.summary, 1500),
-      level: whole(s.level, 1, 20, startLevel),
-      scenes: arr(s.scenes)
-        .slice(0, 10)
-        .map((sc) => {
-          const groups: DraftScene['groups'] = [];
-          for (const m of arr(sc.monsters).slice(0, 6)) {
-            const name = text(m.name, 60);
-            if (!name) continue;
-            const id = findMonster(name);
-            if (!id) {
-              unknownMonsters.add(name);
-              continue;
-            }
-            const count = whole(m.count, 1, 20, 1);
-            const same = groups.find((g) => g.monsterId === id);
-            if (same) same.count = Math.min(20, same.count + count);
-            else groups.push({ monsterId: id, count });
-          }
-          return {
-            kind: SCENES.has(sc.kind as SceneKind) ? (sc.kind as SceneKind) : 'explore',
-            text: text(sc.text, 600),
-            readAloud: text(sc.readAloud, 1500),
-            groups,
-          };
-        })
-        .filter((sc) => sc.text),
-    }))
-    .filter((s) => s.title && s.scenes.length);
+  const sessions = readSessions(p.sessions, findMonster, startLevel, unknownMonsters);
 
   if (!sessions.length) return 'The plan came back without any sessions in it.';
 
@@ -202,6 +168,76 @@ export function readPlan(raw: unknown, findMonster: (name: string) => string | n
     sessions,
     unknownMonsters: [...unknownMonsters],
   };
+}
+
+/**
+ * Reads the sessions of a plan, in order, keeping only what fits. Monster names Augury doesn't
+ * know go into `unknown`, and the fight goes ahead without them.
+ */
+export function readSessions(raw: unknown, findMonster: (name: string) => string | null, startLevel: number, unknown: Set<string>): DraftSession[] {
+  return arr(raw)
+    .slice(0, 24)
+    .sort((a, b) => whole(a.number, 0, 999, 0) - whole(b.number, 0, 999, 0))
+    .map((s) => ({
+      act: whole(s.act, 1, 12, 1),
+      title: text(s.title, 100),
+      summary: text(s.summary, 1500),
+      level: whole(s.level, 1, 20, startLevel),
+      scenes: arr(s.scenes)
+        .slice(0, 10)
+        .map((sc) => {
+          const groups: DraftScene['groups'] = [];
+          for (const m of arr(sc.monsters).slice(0, 6)) {
+            const name = text(m.name, 60);
+            if (!name) continue;
+            const id = findMonster(name);
+            if (!id) {
+              unknown.add(name);
+              continue;
+            }
+            const count = whole(m.count, 1, 20, 1);
+            const same = groups.find((g) => g.monsterId === id);
+            if (same) same.count = Math.min(20, same.count + count);
+            else groups.push({ monsterId: id, count });
+          }
+          return {
+            kind: SCENES.has(sc.kind as SceneKind) ? (sc.kind as SceneKind) : 'explore',
+            text: text(sc.text, 600),
+            readAloud: text(sc.readAloud, 1500),
+            groups,
+          };
+        })
+        .filter((sc) => sc.text),
+    }))
+    .filter((s) => s.title && s.scenes.length);
+}
+
+/** Puts a plan's sessions into the campaign as planned scenes, from session `base` on. */
+export function placeScenes(c: Campaign, sessions: DraftSession[], base: number, now: number, ids: () => string): Campaign {
+  let next = c;
+  let tick = 0;
+  sessions.forEach((s, i) => {
+    const session = base + i;
+    for (const sc of s.scenes) {
+      const l = link(sc.text, next, ids);
+      const plan: PlannedScene = { session, kind: sc.kind, readAloud: sc.readAloud };
+      if (sc.groups.length) {
+        plan.fight = { level: s.level, groups: sc.groups.map((g) => ({ ...g })) };
+        if (sc.tier) plan.fight.tier = sc.tier;
+        if (sc.note) plan.fight.note = sc.note;
+      }
+      next = {
+        ...next,
+        threads: [...next.threads, ...l.newThreads],
+        entities: [...next.entities, ...l.newEntities],
+        points: [
+          ...next.points,
+          { id: ids(), session: c.session, at: now + tick++, kind: 'idea', text: l.text, threads: l.threads, cast: l.cast, plan },
+        ],
+      };
+    }
+  });
+  return next;
 }
 
 /** The first session a new plan should fill: this one if nothing has happened in it yet, otherwise the next. */
@@ -242,29 +278,7 @@ export function applyPlan(c: Campaign, d: PlanDraft, now: number = Date.now(), i
     else entities.push({ ...newEntity(e.name, c.session, ids(), e.kind), blurb: e.blurb, wants: e.wants, secret: e.secret, stance: e.stance });
   }
 
-  let next: Campaign = { ...c, threads, entities, points: c.points.filter((p) => !(p.kind === 'idea' && p.plan)) };
-  let tick = 0;
-  d.sessions.forEach((s, i) => {
-    const session = base + i;
-    for (const sc of s.scenes) {
-      const l = link(sc.text, next, ids);
-      const plan: PlannedScene = { session, kind: sc.kind, readAloud: sc.readAloud };
-      if (sc.groups.length) {
-        plan.fight = { level: s.level, groups: sc.groups.map((g) => ({ ...g })) };
-        if (sc.tier) plan.fight.tier = sc.tier;
-        if (sc.note) plan.fight.note = sc.note;
-      }
-      next = {
-        ...next,
-        threads: [...next.threads, ...l.newThreads],
-        entities: [...next.entities, ...l.newEntities],
-        points: [
-          ...next.points,
-          { id: ids(), session: c.session, at: now + tick++, kind: 'idea', text: l.text, threads: l.threads, cast: l.cast, plan },
-        ],
-      };
-    }
-  });
+  const next = placeScenes({ ...c, threads, entities, points: c.points.filter((p) => !(p.kind === 'idea' && p.plan)) }, d.sessions, base, now, ids);
 
   const plan: CampaignPlan = {
     title: d.title,

@@ -3,7 +3,9 @@ import { MONSTER_BY_ID } from '../data';
 import { useStore } from '../store';
 import { modelInfo } from '../story/ai/client';
 import { useAiSettings } from '../story/ai/partner';
+import { useBender } from '../story/ai/bender';
 import { LENGTHS, TONES, usePlanner } from '../story/ai/planner';
+import { canBend } from '../story/bend';
 import { planStart, plannedScenes } from '../story/plan';
 import { useStory } from '../story/store';
 import { preview } from '../story/text';
@@ -249,6 +251,7 @@ export function PlannerModal() {
 export function PlanCard() {
   const c = useStory((s) => s.campaign);
   const show = usePlanner((s) => s.show);
+  const showBend = useBender((s) => s.show);
   const plan = c.plan;
   if (!plan) return null;
   const byAct = plan.acts.length ? plan.acts : [{ title: '', summary: '' }];
@@ -299,10 +302,16 @@ export function PlanCard() {
           </div>
         ))}
       </details>
-      <div className="row" style={{ marginTop: 10 }}>
+      <div className="row" style={{ marginTop: 10, flexWrap: 'wrap' }}>
+        {canBend(c) && (
+          <button className="btn small" onClick={() => showBend(true)} title="Claude rewrites the sessions still to come to follow from what has happened">
+            Bend it to fit what’s happened
+          </button>
+        )}
         <button className="btn small ghost" onClick={() => show(true)}>
           Plan it again
         </button>
+        {plan.bent && <span className="hint">Last bent to fit session {plan.bent.after}.</span>}
       </div>
     </details>
   );

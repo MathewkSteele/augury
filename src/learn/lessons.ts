@@ -175,7 +175,8 @@ export const LESSONS: Lesson[] = [
         title: 'Getting characters for a first game',
         box: [
           'Everyone needs a character before you can play, and building them from scratch takes a new group most of an evening. For a first session I’d skip that and use ready-made level 1 characters.',
-          'D&D Beyond, which is the official site, has free rules, a free character builder and premade characters if you make a free account.',
+          'Augury has five, written for Last Ferry to Hollowmere, each with a reason to be on that boat. They’re on the Game night tab under “Characters for your players”, one printed page each, with every rule they use explained on the sheet.',
+          'If your players want to make their own later, D&D Beyond, which is the official site, has free rules and a free character builder if you make a free account.',
           'One thing to know. D&D Beyond now teaches the 2024 revision of the rules, and Augury’s monsters and rule summaries are from the 2014 version. They’re very close and you won’t notice in your first few games. If a number on someone’s sheet isn’t what you expected, go with the sheet.',
         ],
       },

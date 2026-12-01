@@ -84,6 +84,39 @@ fight, so read the fights before you run them.
 
 Planning uses the same route as the story partner (Claude Code or an API key).
 
+#### Bending the plan after a session
+
+Players never follow the plan, so after a session you can have Claude rewrite
+the sessions still to come to fit what actually happened. It's offered when you
+end a night on Game night, and as Bend it to fit what's happened on the plan at
+the top of the Story screen. You can tell it things you didn't write down, or
+where you'd like the story to go.
+
+The rules it's given: what happened is fixed, anyone out of the story stays out
+(and if your notes say someone died but they aren't marked as gone, it marks
+them), choices come back around, a thread the party ignored gets worse and its
+clock fills, and planned scenes nobody got to get worked in somewhere else or
+dropped. It keeps the same central threat and about the same number of sessions.
+
+Before anything changes you get a list of what Claude changed and why, then
+every session old against new, every person and place that's new, changed or
+gone (field by field), and every thread whose clock or truth moved. Augury works
+that list out by comparing your campaign with the new plan, so it doesn't rely
+on Claude to report its own changes. If a coming scene still has someone who's
+gone in it, that's flagged. Fights are resized by the simulator, the same as when
+planning. Keep the changes, try again, or leave the plan as it was. Keeping it
+can be undone straight away.
+
+Bending mid-session leaves the rest of tonight's scenes alone and starts from the
+next session.
+
+The first real bend was tested on a copy of Last Ferry where the party killed
+Captain Orsk in session 1, with three players. It took about two and a half
+minutes through Claude Code with Fable 5.2. Claude marked Orsk as gone from the
+notes alone and added a "Who killed Captain Orsk?" thread with a clock. It gave
+the garrison a new commander who served with Grell, and moved the unplayed toll
+scene into the start of session 2.
+
 ### Game night
 
 The screen to have open while you play. It's built from the session you're on
@@ -101,10 +134,12 @@ so you don't have to jump between the other screens mid-game.
   fight, and ending the fight brings you back to the same scene.
 - It happened puts the scene into tonight's story and brings up the next one.
 - On the right: the box for writing down what happens, with tonight's notes
-  under it, a row of dice, and help for when the players go off script.
+  under it, help for when the players go off script, what's on the TV, and a row
+  of dice.
 - When you're done, We're done for tonight ends the session. Scenes you didn't
   get to move into the next session (you can untick that), and next time the
-  screen opens on the new session.
+  screen opens on the new session. Then it offers to bend the plan to fit what
+  happened.
 
 The off-script help has four buttons. Someone new makes up a person for you to
 play, with a name, a look, how they come across, a line to open with, what they
@@ -120,6 +155,43 @@ they're quick. Through Claude Code with Fable 5.2, the first real Someone new
 took 5 seconds and the first What happens now? took 15. Each answer is built
 from your notes and the scene you're on.
 
+#### Characters for your players
+
+Five ready-made level 1 characters written for Last Ferry to Hollowmere: Grell
+Thane (half-orc fighter, used to work for Captain Orsk), Ama Ruel (human cleric,
+sent to open up the old chapel), Lark Fennick (halfling rogue, whose debt the
+Lantern Guild just bought), Ilyan Sorrel (high elf wizard, chasing the bell) and
+Ruun Saltbreaker (dragonborn barbarian, looking for Tam). Each has a reason to be
+on the last ferry that ties into the story, and a note for you on how it pays
+off. The panel is open on Game night before session 1.
+
+Print them one page each (the print window has a Print button; your notes aren't
+on the printout). A sheet has every number the player needs, every feature and
+spell in plain words, what to do on a turn, and what changes at levels 2 and 3.
+They're built by the 2014 rules in the SRD: the standard array plus racial
+bonuses, starting gear, SRD races and classes only. The tests check the sums,
+and that the fight screens build the same armor class, hit points and
+initiative from the same scores.
+
+Tick who's playing and those characters become the party on the fight screens,
+and the story partner, the planner and the off-script help are all told who they
+are.
+
+#### The TV
+
+The TV screen button at the top opens a second window. Drag it onto the TV and
+double-click it to fill the screen. It shows only what you send it, so nothing
+secret gets out by accident:
+
+- Show on the TV, on any words to read out (the pitch, a scene's read-aloud, a
+  place made up off script). The players read along while you read it out.
+- Pictures: choose one or drop it on the TV panel and it goes straight up. The
+  last 40 stay in the browser so you can put them up again.
+- A handout: type a letter, a notice or a page from a diary and it shows on
+  parchment.
+- During a fight, the initiative order, with monsters' health as a word rather
+  than a number. If something else is showing, the two sit side by side.
+
 ### Plan a fight
 
 You pick a party and some monsters, and Augury plays the fight out a few
@@ -133,8 +205,8 @@ Turns the planned fight into an initiative tracker. Click a monster's attack to
 roll it and Augury shows which characters it would hit. It keeps track of
 rounds, recharge rolls, death saves, conditions and concentration.
 
-There's also a player screen for a second monitor. It shows the turn order and
-how hurt the monsters look, without giving away their numbers.
+The TV screen (see Game night) shows the turn order during a fight, and how hurt
+the monsters look without giving away their numbers.
 
 ### Dice
 
@@ -222,6 +294,9 @@ now and then.
 
 There's one campaign at a time. To switch, save a backup and open another. Undo
 only covers the last deletion or replacement, and it doesn't survive a reload.
+
+Pictures for the TV are kept in the browser's own database, not in the campaign
+file, so a backup doesn't include them. Keep the originals.
 
 ## The story partner
 
@@ -359,9 +434,9 @@ depends on movement.
 
 | Path | What |
 | --- | --- |
-| `src/learn/` | The course (`lessons.ts`), the glossary (`glossary.ts`), the first adventure (`starter.ts`), and reading progress (`store.ts`). |
-| `src/story/` | The campaign: points, threads and people (`campaign.ts`), the `@`/`#` text (`text.ts`), what next and twists (`next.ts`), recap and export (`recap.ts`), campaign plans (`plan.ts`), resizing planned fights (`tune.ts`), saving to disk (`disk.ts`), game night (`night.ts`) and names on the spot (`names.ts`). |
-| `src/story/ai/` | The story partner: what Claude is told (`brief.ts`), the API call and the Claude Code call (`client.ts`), the settings and the conversation (`partner.ts`), the campaign planner (`planner.ts`), and the quick asks on Game night (`offscript.ts`). |
+| `src/learn/` | The course (`lessons.ts`), the glossary (`glossary.ts`), the first adventure (`starter.ts`), the ready-made characters (`heroes.ts`), and reading progress (`store.ts`). |
+| `src/story/` | The campaign: points, threads and people (`campaign.ts`), the `@`/`#` text (`text.ts`), what next and twists (`next.ts`), recap and export (`recap.ts`), campaign plans (`plan.ts`), bending a plan to fit what happened (`bend.ts`), resizing planned fights (`tune.ts`), saving to disk (`disk.ts`), game night (`night.ts`), who's playing (`party.ts`) and names on the spot (`names.ts`). |
+| `src/story/ai/` | The story partner: what Claude is told (`brief.ts`), the API call and the Claude Code call (`client.ts`), the settings and the conversation (`partner.ts`), the campaign planner (`planner.ts`), bending the plan (`bender.ts`), and the quick asks on Game night (`offscript.ts`). |
 | `server/` | The Claude Code helper (`claudeCode.ts`), saving campaigns as files (`saves.ts`), the app server that runs without Vite (`serve.ts`), what the shortcut runs (`launch.ts`), and the fake `claude` the tests use. |
 | `scripts/` | Building the app and its shortcut, drawing the icon, and importing the SRD. |
 | `app/` | The built server and launcher. Generated by `npm run app:build`. |
@@ -372,7 +447,7 @@ depends on movement.
 | `vendor/5e-database/` | The source data, as downloaded. |
 | `scripts/import-srd.mjs` | Runs the importer. |
 | `src/data/kits.ts` | The twelve classes as level-scaled stat blocks. |
-| `src/ui/` | React screens. `icons.tsx` holds the line drawings, `DiceTray.tsx` the dice. |
+| `src/ui/` | React screens. `icons.tsx` holds the line drawings, `DiceTray.tsx` the dice, `HeroSheet.tsx` the character sheets, `PlayerView.tsx` the TV window and `screen.ts` what it shows (pictures in IndexedDB). |
 | `src/styles.css`, `src/gilding.css` | The first has layout, colours and type. The second has the fantasy look (frames, gilding, parchment) and loads after it. |
 | `src/store.ts` | Party, encounter and fight state, saved to `localStorage` (`augury`). |
 | `src/story/store.ts` | The campaign, saved separately (`augury-story`). |

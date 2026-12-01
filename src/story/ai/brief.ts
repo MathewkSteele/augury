@@ -80,6 +80,12 @@ export function campaignBrief(c: Campaign, maxPoints: number = MAX_POINTS): Brie
   out.push(`CAMPAIGN: ${always(c.name) || 'Untitled campaign'}`);
   out.push(`The latest session with notes is session ${c.session}. Anything the DM asks about "next session" means the one after it.`);
 
+  if (c.party?.length) {
+    out.push('', "THE PLAYERS' CHARACTERS");
+    out.push('Any player might be playing any of these, so call each of them "they" unless the notes say otherwise.');
+    for (const m of c.party) out.push(`- ${always(m.name)}${m.about.trim() ? `: ${always(m.about)}` : ''}`);
+  }
+
   out.push('', 'THREADS');
   if (!c.threads.length) out.push('(none yet)');
   for (const t of c.threads) {

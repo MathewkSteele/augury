@@ -291,6 +291,10 @@ export interface PcSpec {
   ac?: number;
   /** override the derived maximum hit points */
   hp?: number;
+  /** Str, Dex, Con, Int, Wis, Cha at level 1, for a real character instead of the class's usual spread */
+  scores?: number[];
+  /** the ready-made character this is, if it is one */
+  hero?: string;
 }
 
 export interface PcDef extends CombatantDef {

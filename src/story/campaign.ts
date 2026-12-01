@@ -9,6 +9,7 @@ import {
   type CampaignPlan,
   type Entity,
   type EntityKind,
+  type PartyMember,
   type PlannedScene,
   type Point,
   type PointKind,
@@ -278,6 +279,17 @@ export function readCampaign(data: unknown): Campaign | null {
   const out: Campaign = { name: str(src.name, 120) || 'Untitled campaign', session, sessions, points, threads, entities };
   const plan = readPlanRecord(src.plan);
   if (plan) out.plan = plan;
+  const party = list(src.party)
+    .map(rec)
+    .filter((m): m is Record<string, unknown> => !!m && !!str(m.name, 120).trim())
+    .slice(0, 12)
+    .map((m) => {
+      const member: PartyMember = { name: str(m.name, 120).trim(), about: str(m.about, 1500) };
+      const hero = str(m.hero, 40);
+      if (/^[a-z0-9-]+$/.test(hero)) member.hero = hero;
+      return member;
+    });
+  if (party.length) out.party = party;
   return out;
 }
 
@@ -328,7 +340,7 @@ function readPlanRecord(raw: unknown): CampaignPlan | undefined {
       summary: str(s.summary, 2000),
       level: int(s.level, 1, 20, 1),
     }));
-  return {
+  const out: CampaignPlan = {
     title: str(p.title, 120),
     pitch: str(p.pitch, 3000),
     overview: str(p.overview, 6000),
@@ -339,4 +351,7 @@ function readPlanRecord(raw: unknown): CampaignPlan | undefined {
     sessions,
     made: int(p.made, 0, 8.64e15, 0),
   };
+  const bent = rec(p.bent);
+  if (bent) out.bent = { at: int(bent.at, 0, 8.64e15, 0), after: int(bent.after, 0, 9999, 0) };
+  return out;
 }

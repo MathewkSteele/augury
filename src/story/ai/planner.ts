@@ -28,6 +28,21 @@ export const LENGTHS = [
 
 export const TONES = ['Heroic adventure', 'Spooky mystery', 'Funny and light', 'Dark and dangerous', 'Political intrigue', 'Wilderness survival'];
 
+/** How to pick and size fights. Shared by planning a campaign and bending one. */
+export const PLAN_FIGHTS = `Fights:
+- Use only monsters from the list in the request, with their names written exactly as listed. Never make up a monster or use one from outside the list.
+- Size each fight for the number of players and the session's level. Most fights should be comfortable or fair. Save one hard fight for a climax. Session 1's fight should be easy.
+- Remember that four weak monsters can be deadlier than one strong one for low-level characters, because each gets its own turn.
+- A scene that isn't a fight has an empty monsters list. A fight scene says in its text why the fight happens and how it might be avoided or end early (they run, they surrender, they bargain).`;
+
+/** How to write a scene. */
+export const PLAN_SCENES = `Writing each scene:
+- text is one or two sentences saying what's going on and what the players can do about it. It's notes for the DM, so be concrete: who, where, what they want.
+- In text, write the name of anything from the cast as @[Name] and a thread as #[Title], with the brackets and exactly the same spelling. Augury turns those into links. Don't use @ or # for anything else.
+- readAloud is for the first scene of every session and for big reveals: two to four sentences the DM reads out, spoken to the players as "you", in the present tense. Leave it as an empty string otherwise. Never put a secret or a truth in readAloud.`;
+
+export const PLAN_VOICE = `How to write: plain, the way someone who has run a lot of games would explain it to a friend. Contractions, ordinary words, specific details. No slogans, no grand speeches, and no lines that sound like a film trailer.`;
+
 /** The planner's instructions. Long, because a whole campaign is a lot to get right in one go. */
 export function plannerSystem(beginner: boolean): string {
   const lines = [
@@ -50,20 +65,13 @@ export function plannerSystem(beginner: boolean): string {
 - Scenes marked "planned for session N" in the notes come from an earlier plan, and your plan replaces them. Carry over the ones worth keeping, in your own sessions.
 - The DM's other ideas stay in their notes as they are. Work them in where they fit, but don't copy them out as new scenes.
 - If the notes are empty, make it all up.`,
-    `Fights:
-- Use only monsters from the list in the request, with their names written exactly as listed. Never make up a monster or use one from outside the list.
-- Size each fight for the number of players and the session's level. Most fights should be comfortable or fair. Save one hard fight for a climax. Session 1's fight should be easy.
-- Remember that four weak monsters can be deadlier than one strong one for low-level characters, because each gets its own turn.
-- A scene that isn't a fight has an empty monsters list. A fight scene says in its text why the fight happens and how it might be avoided or end early (they run, they surrender, they bargain).`,
+    PLAN_FIGHTS,
     `Levels: the party starts at the level in the request and levels up at milestones, about every two sessions. Give each session the level the characters will be during it.`,
-    `Writing each scene:
-- text is one or two sentences saying what's going on and what the players can do about it. It's notes for the DM, so be concrete: who, where, what they want.
-- In text, write the name of anything from the cast as @[Name] and a thread as #[Title], with the brackets and exactly the same spelling. Augury turns those into links. Don't use @ or # for anything else.
-- readAloud is for the first scene of every session and for big reveals: two to four sentences the DM reads out, spoken to the players as "you", in the present tense. Leave it as an empty string otherwise. Never put a secret or a truth in readAloud.
+    `${PLAN_SCENES}
 - pitch is what the DM tells the players before session 1: three or four sentences, no secrets.
 - overview is for the DM only: what's really going on, what the threat is after, and how it ends if nobody stops it.
 - Make up your own world and names. Don't use places, people or gods from published D&D settings.`,
-    `How to write: plain, the way someone who has run a lot of games would explain it to a friend. Contractions, ordinary words, specific details. No slogans, no grand speeches, and no lines that sound like a film trailer.`,
+    PLAN_VOICE,
   ];
   return lines.join('\n\n');
 }

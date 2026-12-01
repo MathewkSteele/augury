@@ -10,13 +10,18 @@ import { useAiSettings } from '../story/ai/partner';
 import { addEntity, canStartSession, happened, tickThread } from '../story/campaign';
 import { freshNames, personName, signName } from '../story/names';
 import { addNpc, addPlace, endNight, sceneCast, tonight, type Tonight } from '../story/night';
+import { useBender } from '../story/ai/bender';
+import { canBend } from '../story/bend';
+import { playing } from '../story/party';
 import { useStory } from '../story/store';
 import { preview, rawSegments, segments, type Segment } from '../story/text';
 import { ENTITY_KINDS, SCENE_KINDS, type Campaign, type Entity, type Point, type Thread } from '../story/types';
+import { HeroesPanel } from './HeroSheet';
 import { KindIcon } from './icons';
 import { StartDialog } from './PlanView';
 import { Capture } from './StoryView';
 import { Term } from './Term';
+import { TvPanel, TvSend } from './TvControls';
 
 const SCENE_LABEL = Object.fromEntries(SCENE_KINDS.map((k) => [k.id, k.label]));
 const KIND_NAME = Object.fromEntries(ENTITY_KINDS.map((k) => [k.id, k.label]));
@@ -46,7 +51,10 @@ function Opening({ t }: { t: Tonight }) {
   if (t.pitch) {
     return (
       <div className="say night-say">
-        <div className="say-label">Before you start, tell the players this</div>
+        <div className="say-top">
+          <div className="say-label">Before you start, tell the players this</div>
+          <TvSend text={t.pitch} />
+        </div>
         <p>{t.pitch}</p>
       </div>
     );
@@ -166,8 +174,11 @@ function SceneCard({ p, n, of, go }: { p: Point; n: number; of: number; go: (ste
 
       {scene.readAloud && (
         <div className="say night-say">
-          <div className="say-label">
-            <Term id="read-aloud">Read this out</Term>
+          <div className="say-top">
+            <div className="say-label">
+              <Term id="read-aloud">Read this out</Term>
+            </div>
+            <TvSend text={preview(scene.readAloud, c)} />
           </div>
           <p>{preview(scene.readAloud, c)}</p>
         </div>
@@ -269,14 +280,28 @@ function EndNight({ t }: { t: Tonight }) {
   const [open, setOpen] = useState(false);
   const [carry, setCarry] = useState(true);
   const [ended, setEnded] = useState(0);
+  const showBend = useBender((s) => s.show);
   const can = canStartSession(c);
 
   if (ended && ended === c.session) {
     return (
-      <p className="hint night-ended" role="status">
-        Session {ended - 1} is done. Next time, this screen opens on session {ended}. The story partner on the Story screen can write a
-        recap of it to read out at the start.
-      </p>
+      <section className="panel night-ended" role="status">
+        <p className="hint">
+          Session {ended - 1} is done. Next time, this screen opens on session {ended}. The story partner on the Story screen can write a
+          recap of it to read out at the start.
+        </p>
+        {canBend(c) && (
+          <div className="night-bend">
+            <p>
+              Did it go off the plan? Claude can rewrite the sessions still to come so they follow from what happened tonight. You see
+              every change before it’s kept.
+            </p>
+            <button className="btn primary" onClick={() => showBend(true)}>
+              Bend the plan to fit
+            </button>
+          </div>
+        )}
+      </section>
     );
   }
   if (!open) {
@@ -423,7 +448,10 @@ function Answer({ a, scene }: { a: OffScriptAnswer; scene: Point | null }) {
           </div>
           {a.place.first && (
             <div className="say night-say small">
-              <div className="say-label">Read this out</div>
+              <div className="say-top">
+                <div className="say-label">Read this out</div>
+                <TvSend text={a.place.first} title={a.place.name} />
+              </div>
               <p>{a.place.first}</p>
             </div>
           )}
@@ -713,6 +741,8 @@ export function NightView() {
 
         <Opening t={t} />
 
+        <HeroesPanel open={t.session === 1 && !t.written.length && !playing(c).length} />
+
         {scene ? <SceneCard key={scene.id} p={scene} n={idx + 1} of={t.scenes.length} go={go} /> : <NoScenes t={t} />}
 
         <EndNight t={t} />
@@ -725,6 +755,7 @@ export function NightView() {
           <Tonights t={t} />
         </section>
         <OffScript scene={scene} />
+        <TvPanel />
         <QuickDice />
       </aside>
     </main>

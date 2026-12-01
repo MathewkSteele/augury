@@ -537,7 +537,8 @@ export function buildPc(spec: PcSpec, condition: PartyCondition = 'fresh'): PcDe
   const prof = profByLevel(L);
 
   const abilities = {} as Record<AbilityKey, number>;
-  ABILITY_KEYS.forEach((k, i) => (abilities[k] = info.base[i]));
+  const base = spec.scores?.length === 6 && spec.scores.every((n) => Number.isFinite(n)) ? spec.scores : info.base;
+  ABILITY_KEYS.forEach((k, i) => (abilities[k] = Math.max(1, Math.min(20, Math.round(base[i])))));
   if (L >= 4) abilities[info.main] += 2;
   if (L >= 8) abilities[info.main] += 2;
   if (L >= 12) abilities[info.second] += 2;

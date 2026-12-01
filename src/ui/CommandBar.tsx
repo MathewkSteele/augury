@@ -112,7 +112,7 @@ export function CommandBar({ onClose }: { onClose: () => void }) {
       commands.push({ id: 'next', kind: 'Do', label: 'Next turn', right: 'N', run: () => s().nextTurn() });
       commands.push({ id: 'prev', kind: 'Do', label: 'Previous turn', right: 'P', run: () => s().prevTurn() });
     }
-    commands.push({ id: 'player', kind: 'Do', label: 'Open the player screen', run: openPlayerScreen });
+    commands.push({ id: 'player', kind: 'Do', label: 'Open the TV screen', run: openPlayerScreen });
     for (const [to, label] of GO) if (to !== tab) commands.push({ id: to, kind: 'Go', label, run: () => s().setTab(to) });
     commands.push({ id: 'clear', kind: 'Do', label: 'Clear the roll log', run: () => s().clearLog() });
     for (const c of commands) if (!needle || c.label.toLowerCase().includes(needle)) out.push(c);

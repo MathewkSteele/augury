@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react';
 import { useStore } from './store';
 import { startAutosave } from './story/store';
+import { BendModal } from './ui/BendModal';
 import { CommandBar } from './ui/CommandBar';
 import { ErrorBoundary } from './ui/ErrorBoundary';
+import { HeroesPage } from './ui/HeroSheet';
 import { LearnView } from './ui/LearnView';
 import { NightView } from './ui/NightView';
 import { PlanView } from './ui/PlanView';
@@ -21,8 +23,8 @@ export default function App() {
   const setTab = useStore((s) => s.setTab);
   const fighting = useStore((s) => !!s.combat);
 
-  // The player screen is a second window onto the same campaign; only the main window saves it.
-  useEffect(() => (location.hash === '#player' ? undefined : startAutosave()), []);
+  // The player screen and the print window are second windows onto the same campaign; only the main window saves it.
+  useEffect(() => (location.hash === '#player' || location.hash.startsWith('#heroes') ? undefined : startAutosave()), []);
 
   useEffect(() => {
     const onHash = () => setHash(location.hash);
@@ -47,6 +49,7 @@ export default function App() {
   }, []);
 
   if (hash === '#player') return <PlayerView />;
+  if (hash === '#heroes' || hash.startsWith('#heroes/')) return <HeroesPage id={hash.slice('#heroes/'.length) || undefined} />;
 
   return (
     <div className="app">
@@ -89,8 +92,12 @@ export default function App() {
           <button className="btn" onClick={() => setCmd(true)}>
             Roll, look up or note <kbd>Ctrl K</kbd>
           </button>
-          <button className="btn ghost" onClick={openPlayerScreen} title="A spoiler-free initiative board for a second screen">
-            Player screen
+          <button
+            className="btn ghost"
+            onClick={openPlayerScreen}
+            title="A second window for the TV: pictures, handouts and read-aloud text you send it, and the initiative order in a fight. Nothing secret shows."
+          >
+            TV screen
           </button>
         </div>
       </header>
@@ -120,6 +127,10 @@ export default function App() {
         </a>{' '}
         project (MIT License). Augury is an independent tool, not affiliated with or endorsed by Wizards of the Coast.
       </footer>
+
+      <ErrorBoundary resetKey="bend">
+        <BendModal />
+      </ErrorBoundary>
 
       {dice && (
         <ErrorBoundary resetKey="dice">
