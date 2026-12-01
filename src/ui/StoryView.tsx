@@ -16,6 +16,7 @@ import {
 import { exampleCampaign } from '../story/example';
 import { toMarkdown } from '../story/recap';
 import { useStory } from '../story/store';
+import { openSaved, revealFolder, useDisk } from '../story/disk';
 import { complete, completionAt, link, plain, segments, toRaw } from '../story/text';
 import { KIND_LABEL, OPEN_KINDS, POINT_KINDS, type Campaign, type Point, type PointKind } from '../story/types';
 import { NextPanel, RecapPanel } from './StoryNext';
@@ -268,6 +269,7 @@ function slug(name: string): string {
 /** Backup, restore, export and the example campaign. */
 function CampaignMenu({ say }: { say: (text: string) => void }) {
   const c = useStory((s) => s.campaign);
+  const folder = useDisk((s) => s.folder);
   const update = useStory((s) => s.update);
   const [open, setOpen] = useState(false);
   const file = useRef<HTMLInputElement>(null);
@@ -334,6 +336,17 @@ function CampaignMenu({ say }: { say: (text: string) => void }) {
             <button role="menuitem" className="menu-item" onClick={run(copy)}>
               Copy everything as Markdown
             </button>
+            {typeof folder === 'string' && (
+              <button
+                role="menuitem"
+                className="menu-item"
+                onClick={run(async () => {
+                  if (!(await revealFolder())) say('Couldn’t open the folder.');
+                })}
+              >
+                Show the saved files
+              </button>
+            )}
             <div className="sep" />
             <button
               role="menuitem"
@@ -365,6 +378,77 @@ function CampaignMenu({ say }: { say: (text: string) => void }) {
           if (f) void load(f);
         }}
       />
+    </div>
+  );
+}
+
+function clock(ms: number): string {
+  const d = new Date(ms);
+  const today = d.toDateString() === new Date().toDateString();
+  const time = d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+  return today ? time : `${d.toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}, ${time}`;
+}
+
+/** Where the campaign is saved, said plainly, and whether the last save to disk worked. */
+function DiskNote() {
+  const c = useStory((s) => s.campaign);
+  const { folder, file, saved, error } = useDisk();
+  const tail = ' Nothing leaves this computer unless you ask the story partner a question.';
+  if (typeof folder !== 'string') {
+    return (
+      <p className="hint saved">
+        This is saved in your browser and nowhere else, so clearing the browser’s data would wipe it. Save a backup from the Campaign
+        menu now and then.{tail}
+      </p>
+    );
+  }
+  const sep = folder.includes('\\') ? '\\' : '/';
+  if (error) {
+    return (
+      <p className="hint saved warn" role="status">
+        Couldn’t save the file in {folder}: {error} It’s still saved in the app, and Augury will keep trying.
+      </p>
+    );
+  }
+  if (isEmpty(c)) {
+    return <p className="hint saved">Once there’s something written, it’s saved as you go, in the app and as a file in {folder}.{tail}</p>;
+  }
+  return (
+    <p className="hint saved">
+      Saved as you go, in the app and as a file: {file ? `${folder}${sep}${file}` : folder}
+      {saved ? `, last at ${clock(saved)}` : ''}. A copy from each earlier hour you worked is kept in the Older copies folder next to
+      it.{tail}
+    </p>
+  );
+}
+
+/** When the app has no campaign (its browser data was cleared, say), offer the ones saved on this computer. */
+function SavedOffer() {
+  const campaigns = useDisk((s) => s.campaigns);
+  const update = useStory((s) => s.update);
+  const [problem, setProblem] = useState('');
+  if (!campaigns.length) return null;
+  const open = async (file: string) => {
+    const next = await openSaved(file);
+    if (!next) return setProblem('That file couldn’t be read as a campaign.');
+    update(() => next, 'Opened a saved campaign');
+  };
+  return (
+    <div className="saved-offer">
+      <p>
+        {campaigns.length === 1
+          ? 'Your campaign is saved on this computer. Open it to carry on where you left off.'
+          : 'These campaigns are saved on this computer. Open one to carry on where you left off.'}
+      </p>
+      <div className="row" style={{ marginTop: 10, justifyContent: 'center', flexWrap: 'wrap' }}>
+        {campaigns.slice(0, 4).map((s) => (
+          <button key={s.file} className="btn primary" onClick={() => void open(s.file)}>
+            {s.name}
+            <span className="when">changed {clock(s.saved)}</span>
+          </button>
+        ))}
+      </div>
+      {problem && <p className="hint">{problem}</p>}
     </div>
   );
 }
@@ -470,6 +554,7 @@ export function StoryView() {
 
         {isEmpty(c) ? (
           <div className="empty">
+            <SavedOffer />
             <h3>Nothing written yet</h3>
             <p>
               Type what happens as it happens, a line at a time. Augury keeps track of who’s who and what’s still unresolved, and
@@ -576,10 +661,7 @@ export function StoryView() {
           </>
         )}
 
-        <p className="hint saved">
-          This is saved in your browser and nowhere else, so clearing the browser’s data would wipe it. Save a backup from the Campaign
-          menu now and then. Nothing leaves this computer unless you ask the story partner a question.
-        </p>
+        <DiskNote />
       </section>
 
       <div className="story-next">

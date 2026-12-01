@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useStore } from './store';
+import { startAutosave } from './story/store';
 import { CommandBar } from './ui/CommandBar';
 import { ErrorBoundary } from './ui/ErrorBoundary';
 import { LearnView } from './ui/LearnView';
@@ -18,6 +19,9 @@ export default function App() {
   const tab = useStore((s) => s.tab);
   const setTab = useStore((s) => s.setTab);
   const fighting = useStore((s) => !!s.combat);
+
+  // The player screen is a second window onto the same campaign; only the main window saves it.
+  useEffect(() => (location.hash === '#player' ? undefined : startAutosave()), []);
 
   useEffect(() => {
     const onHash = () => setHash(location.hash);

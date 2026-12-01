@@ -6,6 +6,7 @@ import { createReadStream, statSync } from 'node:fs';
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 import { extname, join, normalize, resolve, sep } from 'node:path';
 import { createBridge, refusal, type BridgeOptions } from './claudeCode';
+import { createSaves, type SavesOptions } from './saves';
 
 const TYPES: Record<string, string> = {
   '.html': 'text/html; charset=utf-8',
@@ -25,6 +26,8 @@ export interface AppServerOptions {
   /** the built app: the folder `vite build` writes */
   root: string;
   bridge?: BridgeOptions;
+  /** where campaigns are saved as files; without it, the app keeps them in the browser only */
+  saves?: SavesOptions;
 }
 
 function isFile(path: string): boolean {
@@ -43,6 +46,7 @@ function send(res: ServerResponse, code: number, text: string) {
 export function createAppServer(options: AppServerOptions): Server {
   const root = resolve(options.root);
   const bridge = createBridge(options.bridge);
+  const saves = options.saves && createSaves(options.saves);
 
   const serveFile = (req: IncomingMessage, res: ServerResponse, path: string) => {
     const hashed = path.includes(`${sep}assets${sep}`);
@@ -64,6 +68,10 @@ export function createAppServer(options: AppServerOptions): Server {
     if (url === '/api/claude' || url.startsWith('/api/claude/') || url.startsWith('/api/claude?')) {
       req.url = url.slice('/api/claude'.length) || '/';
       return void bridge(req, res, () => send(res, 404, 'Not found.'));
+    }
+    if (saves && (url === '/api/campaigns' || url.startsWith('/api/campaigns/') || url.startsWith('/api/campaigns?'))) {
+      req.url = url.slice('/api/campaigns'.length) || '/';
+      return void saves(req, res, () => send(res, 404, 'Not found.'));
     }
     if (req.method !== 'GET' && req.method !== 'HEAD') return send(res, 405, 'Only GET here.');
 

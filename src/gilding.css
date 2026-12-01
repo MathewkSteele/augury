@@ -2157,3 +2157,25 @@ button.act:hover {
 .scene-note {
   margin-top: 4px;
 }
+
+/* campaigns saved on this computer, offered when the app has none */
+.saved-offer {
+  margin: 0 auto 26px;
+  padding: 16px 18px;
+  max-width: 62ch;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: rgba(217, 178, 95, 0.05);
+  color: var(--ink-2);
+}
+
+.saved-offer .btn .when {
+  margin-left: 8px;
+  font-size: 12px;
+  font-weight: 400;
+  opacity: 0.75;
+}
+
+.hint.saved.warn {
+  color: var(--warning);
+}

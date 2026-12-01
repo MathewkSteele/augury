@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { addPoint, emptyCampaign } from './campaign';
+import { createAutosave } from './disk';
 import type { Campaign, PointKind } from './types';
 
 export type Focus = { type: 'thread' | 'entity'; id: string } | null;
@@ -51,3 +52,14 @@ export const useStory = create<StoryState>()(
     { name: 'augury-story', version: 1, partialize: (s) => ({ campaign: s.campaign }) },
   ),
 );
+
+/** Starts writing the campaign to a file on this computer after every change (see disk.ts). */
+export function startAutosave(): () => void {
+  return createAutosave({
+    campaign: () => useStory.getState().campaign,
+    subscribe: (changed) =>
+      useStory.subscribe((s, prev) => {
+        if (s.campaign !== prev.campaign) changed();
+      }),
+  });
+}
