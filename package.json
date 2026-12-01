@@ -10,7 +10,13 @@
     "preview": "vite preview",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "import-srd": "node scripts/import-srd.mjs"
+    "import-srd": "node scripts/import-srd.mjs",
+    "app:build": "vite build && node scripts/build-app.mjs",
+    "app:install": "node scripts/install-app.mjs",
+    "app:remove": "node scripts/install-app.mjs --remove",
+    "app": "node app/launch.mjs",
+    "icons": "node scripts/make-icons.mjs",
+    "app:stop": "node scripts/stop-app.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.14.0",

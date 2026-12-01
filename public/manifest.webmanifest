@@ -1,0 +1,13 @@
+{
+  "name": "Augury",
+  "short_name": "Augury",
+  "description": "Learn to run Dungeons & Dragons, plan your campaign, and keep track of it at the table.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#09080d",
+  "theme_color": "#14121b",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
