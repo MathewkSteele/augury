@@ -275,6 +275,24 @@ disk, so a fresh start can't land on top of a real file.
 `npm run dev` saves into `saves-dev/` in this folder instead, so test
 campaigns stay away from real ones.
 
+## Trying it on the web
+
+There's a copy at https://mathewksteele.github.io/augury/ for anyone to try
+without installing anything. It's rebuilt from `main` every time it's pushed (see
+`.github/workflows/pages.yml`), and only goes up if the tests pass.
+
+The web copy does everything except two things that need the app on your own
+computer:
+
+- The story partner, planning, bending the plan and the off-script help can't
+  use a Claude login there. They need an Anthropic API key, pasted into the story
+  partner's settings, and each question is billed to it.
+- There's no saving to a file. The campaign is kept in that browser only, so save
+  a backup from the Campaign menu now and then.
+
+Everything someone does on the web copy stays in their own browser. Nobody else
+sees it, you included.
+
 ## Working on it
 
 ```powershell

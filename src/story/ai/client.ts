@@ -3,6 +3,7 @@
  * so there is no server of ours in between: the request goes from this page straight to
  * api.anthropic.com.
  */
+import { hosted } from '../../hosted';
 
 export type ModelId = 'claude-opus-5-5' | 'claude-sonnet-5-5' | 'claude-haiku-5-5' | 'claude-fable-5-2';
 
@@ -232,6 +233,12 @@ const BRIDGE = '/api/claude';
 
 /** Whether the dev server's Claude Code bridge is there, and whether Claude Code is signed in. */
 export async function bridgeStatus(f: typeof fetch = fetch): Promise<BridgeStatus> {
+  if (hosted()) {
+    return {
+      available: false,
+      reason: 'This copy of Augury is a website, so it can’t use Claude Code. That only works in the app on your own computer. Use an API key instead.',
+    };
+  }
   try {
     const r = await f(`${BRIDGE}/status`, { headers: { 'x-augury': '1' } });
     if (!r.ok) return { available: false, reason: 'The app isn’t running with the Claude Code helper. Open Augury from its shortcut, or run npm run dev.' };

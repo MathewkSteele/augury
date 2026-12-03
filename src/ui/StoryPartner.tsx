@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { hosted } from '../hosted';
 import { answerLines, quickAsks } from '../story/ai/brief';
 import { estimateCost, modelInfo, MODELS, PRICES_AS_OF, type BridgeStatus, type ModelId } from '../story/ai/client';
 import { routeReady, useAiSettings, useBridge, usePartner, type Exchange, type Provider } from '../story/ai/partner';
@@ -80,13 +81,20 @@ function Settings() {
             <h3>Story partner</h3>
             <p className="hint">
               Claude reads your campaign notes before it answers, so you can ask it what might happen next, how to play someone, or
-              for a recap. Pick how it should get its answers.
+              for a recap.{hosted() ? '' : ' Pick how it should get its answers.'}
             </p>
           </div>
-          <div className="routes" role="radiogroup" aria-label="Where answers come from">
-            {pick('claude-code')}
-            {pick('api')}
-          </div>
+          {hosted() ? (
+            <p className="hint">
+              This copy of Augury runs on a website, so it can’t use a Claude login the way the app on your own computer can. It needs
+              an Anthropic API key, and each question is billed to that key.
+            </p>
+          ) : (
+            <div className="routes" role="radiogroup" aria-label="Where answers come from">
+              {pick('claude-code')}
+              {pick('api')}
+            </div>
+          )}
 
           {provider === 'claude-code' ? (
             <>

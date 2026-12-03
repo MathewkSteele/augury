@@ -5,6 +5,9 @@ import { claudeBridge } from './server/claudeCode';
 import { campaignSaves } from './server/saves';
 
 export default defineConfig({
+  // Relative paths, so the same build works at the root (the app on this computer) and in a
+  // subfolder (the copy on GitHub Pages, at /augury/).
+  base: './',
   // claudeBridge lets the story partner use the Claude login on this computer (see server/claudeCode.ts).
   // campaignSaves writes campaigns to files, as the desktop app does, but into saves-dev/ so test
   // campaigns never land on top of real ones.

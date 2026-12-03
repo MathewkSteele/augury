@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { useStory } from '../store';
 import { uid } from '../text';
+import { hosted } from '../../hosted';
 import { useLearn } from '../../learn/store';
 import { campaignBrief, instructionsFor, notesBlock } from './brief';
 import { askClaude, askViaClaudeCode, bridgeStatus, DEFAULT_MODEL, MODELS, PartnerError, type BridgeStatus, type ModelId, type Usage } from './client';
@@ -26,10 +27,11 @@ interface SettingsState {
 export const useAiSettings = create<SettingsState>()(
   persist(
     (set) => ({
-      provider: 'claude-code',
+      provider: hosted() ? 'api' : 'claude-code',
       apiKey: '',
       model: DEFAULT_MODEL,
-      setProvider: (provider) => set({ provider }),
+      // A website copy has no Claude Code helper behind it, so the key is the only way.
+      setProvider: (provider) => set({ provider: hosted() ? 'api' : provider }),
       setKey: (key) => set({ apiKey: key.trim() }),
       setModel: (model) => set({ model: MODELS.some((m) => m.id === model) ? model : DEFAULT_MODEL }),
       forget: () => set({ apiKey: '' }),
@@ -45,6 +47,10 @@ export const useAiSettings = create<SettingsState>()(
         if (version < 2) next = { ...next, model: DEFAULT_MODEL };
         if (version < 3) next = { ...next, provider: next.apiKey ? 'api' : 'claude-code' };
         return next;
+      },
+      merge: (saved, current) => {
+        const next = { ...current, ...(saved as Partial<SettingsState>) };
+        return hosted() ? { ...next, provider: 'api' as const } : next;
       },
     },
   ),

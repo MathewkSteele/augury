@@ -4,6 +4,7 @@
  * that clearing the browser's data, or switching Edge profiles, can't lose a campaign.
  */
 import { create } from 'zustand';
+import { hosted } from '../hosted';
 import { isEmpty, readCampaign } from './campaign';
 import type { Campaign } from './types';
 
@@ -34,6 +35,8 @@ type Fetch = typeof fetch;
 
 /** The campaigns saved on this computer, or null when nothing is saving them (an older server, or none). */
 export async function listSaved(f: Fetch = fetch): Promise<{ folder: string; campaigns: SavedCampaign[] } | null> {
+  // A website copy has no helper to save files, so don't go asking the host for one.
+  if (hosted()) return null;
   try {
     const res = await f(BASE);
     if (!res.ok) return null;
