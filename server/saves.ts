@@ -205,7 +205,8 @@ export function createSaves(options: SavesOptions) {
 
       if (req.method === 'GET' && path === '/file') {
         const file = url.searchParams.get('name') ?? '';
-        if (!file.toLowerCase().endsWith('.json') || basename(file) !== file || file.startsWith('~$')) {
+        // Either kind of slash is refused, whichever system this runs on, so a name can only ever be a file in the folder.
+        if (!file.toLowerCase().endsWith('.json') || /[\\/]/.test(file) || basename(file) !== file || file.startsWith('~$') || file.startsWith('..')) {
           return json(res, 400, { error: 'That isn’t a campaign file name.' });
         }
         try {
